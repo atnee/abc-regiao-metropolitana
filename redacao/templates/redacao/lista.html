@@ -1,0 +1,10 @@
+{% extends "redacao/base.html" %}
+{% block conteudo %}
+<h1>{% if titulo %}{{ titulo }}{% else %}{{ page.title }}{% endif %}</h1>
+{% if descricao %}<p>{{ descricao }}</p>{% elif page.descricao %}<p>{{ page.descricao }}</p>{% endif %}
+<div class="grade">{% for m in pagina %}{% include "redacao/cartao.html" %}{% empty %}<p>Nenhuma matéria encontrada.</p>{% endfor %}</div>
+{% if pagina.paginator.num_pages > 1 %}<nav class="paginas" aria-label="Páginas">
+{% if pagina.has_previous %}<a href="{% querystring pagina=pagina.previous_page_number %}">Anterior</a>{% endif %}
+<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+{% if pagina.has_next %}<a href="{% querystring pagina=pagina.next_page_number %}">Próxima</a>{% endif %}</nav>{% endif %}
+{% endblock %}

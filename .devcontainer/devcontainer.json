@@ -1,0 +1,6 @@
+{
+  "name": "O Paraense",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "forwardPorts": [8000],
+  "portsAttributes": {"8000": {"label": "O Paraense", "onAutoForward": "openPreview"}}
+}

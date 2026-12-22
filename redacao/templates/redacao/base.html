@@ -1,0 +1,26 @@
+{% load static wagtailcore_tags wagtailuserbar %}<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}{% if titulo %}{{ titulo }}{% else %}{{ page.title }}{% endif %}{% endblock %} | O Paraense</title>
+{% block meta %}{% endblock %}
+<link rel="alternate" type="application/rss+xml" title="O Paraense" href="{% url 'rss' %}">
+<link rel="stylesheet" href="{% static 'redacao/demo.css' %}">
+</head>
+<body>
+<p class="aviso">Demonstração com conteúdo fictício. O visual ainda não foi desenhado.</p>
+<header class="topo">
+  <a class="marca" href="/">O Paraense</a>
+  <form action="{% url 'busca' %}" role="search">
+    <input type="search" name="q" value="{{ termo|default:'' }}" aria-label="Buscar notícias">
+    <button>Buscar</button>
+  </form>
+</header>
+<nav aria-label="Editorias">{% for e in menu %}<a href="{% pageurl e %}">{{ e.title }}</a>{% endfor %}</nav>
+{% include "redacao/anuncio.html" with a=anuncios.topo %}
+<main>{% block conteudo %}{% endblock %}</main>
+<footer>O Paraense. <a href="{% url 'rss' %}">RSS</a> <a href="/painel/">Painel da redação</a></footer>
+{% wagtailuserbar %}
+</body>
+</html>

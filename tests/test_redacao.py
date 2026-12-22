@@ -1,0 +1,343 @@
+from datetime import timedelta
+from io import BytesIO, StringIO
+
+import pytest
+from django.contrib.auth.models import Group, User
+from django.core.exceptions import ValidationError
+from django.core.files.images import ImageFile
+from django.core.management import CommandError, call_command
+from django.utils import timezone
+from PIL import Image
+from wagtail.actions.publish_page_revision import PublishPagePermissionError
+from wagtail.test.utils.form_data import (
+    inline_formset, nested_form_data, rich_text, streamfield,
+)
+
+from redacao.consultas import filtrar, mais_lidas, montar_capa
+from redacao.models import (
+    Anuncio, Autor, AutoriaMateria, Capa, Coluna, Editoria, Foto, LeituraHora, Lugar, Materia,
+    PedidoResposta,
+)
+from redacao.preparo import preparar
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture(autouse=True)
+def midia(settings, tmp_path):
+    settings.MEDIA_ROOT = tmp_path
+    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+
+@pytest.fixture
+def capa():
+    return preparar()
+
+
+@pytest.fixture
+def autor():
+    return Autor.objects.create(nome="Ana", slug="ana")
+
+
+def foto(credito="Fulana"):
+    b = BytesIO()
+    Image.new("RGB", (40, 30), "red").save(b, "PNG")
+    b.seek(0)
+    return Foto.objects.create(title="Rio", file=ImageFile(b, name="rio.png"), credito=credito)
+
+
+def nova(autor, titulo="Título", pai=None, publicar=True, **extra):
+    pai = pai or Editoria.objects.get(slug="para")
+    m = Materia(title=titulo, linha_fina="Linha", live=False,
+                corpo=[("texto", "<p>Texto sobre castanha</p>")], **extra)
+    m.autorias = [AutoriaMateria(autor=autor)] if autor else []
+    pai.add_child(instance=m)
+    r = m.save_revision()
+    if publicar:
+        r.publish()
+    return Materia.objects.get(pk=m.pk)
+
+
+def usuario(perfil):
+    u = User.objects.create_user(perfil, password="x")
+    u.groups.add(Group.objects.get(name=perfil))
+    return u
+
+
+def test_preparo_cria_tudo_e_nao_duplica(capa):
+    preparar()
+    assert Capa.objects.count() == 1
+    assert Editoria.objects.count() == 6
+    assert Lugar.objects.filter(regiao=None).count() == 12
+    assert Lugar.objects.exclude(regiao=None).count() == 144
+    assert set(Group.objects.values_list("name", flat=True)) == {"Repórter", "Editor", "Administrador"}
+
+
+def test_enderecos_sem_acento_e_sem_repeticao(capa, autor):
+    assert nova(autor, "Repórter vê açaí").slug == "reporter-ve-acai"
+    assert [Autor.objects.create(nome="Zé Conceição").slug for _ in range(2)] == [
+        "ze-conceicao", "ze-conceicao-2"
+    ]
+
+
+# O que não pode ser publicado
+
+def test_sem_autor_nao_publica(capa):
+    with pytest.raises(ValidationError, match="autor"):
+        nova(None)
+    assert not Materia.objects.live().exists()
+
+
+def test_foto_sem_credito_nao_publica(capa, autor):
+    with pytest.raises(ValidationError, match="sem crédito"):
+        nova(autor, foto=foto("  "))
+    corpo = [("foto", {"imagem": foto(""), "legenda": ""})]
+    m = nova(autor, "Outra", publicar=False)
+    m.corpo = corpo
+    with pytest.raises(ValidationError, match="sem crédito"):
+        m.save_revision().publish()
+
+
+def test_conteudo_pago_exige_anunciante_e_mostra_selo(capa, autor, client):
+    with pytest.raises(ValidationError, match="anunciante"):
+        nova(autor, patrocinado=True)
+    m = nova(autor, "Pago", patrocinado=True, anunciante="Loja")
+    assert "Conteúdo pago por Loja" in client.get(m.url).text
+    assert client.get(f"/api/v1/materias/{m.pk}/").json()["selo"] == "Conteúdo pago por Loja"
+
+
+def test_opiniao_tem_selo(capa, autor, client):
+    coluna = capa.add_child(instance=Coluna(title="Rita", colunista=autor))
+    m = nova(autor, "Artigo", pai=coluna)
+    assert m.selo == "Opinião" and "Opinião" in client.get(m.url).text
+
+
+# Perfis
+
+def test_reporter_nao_publica_e_editor_publica(capa, autor):
+    m = nova(autor, publicar=False)
+    with pytest.raises(PublishPagePermissionError):
+        m.get_latest_revision().publish(user=usuario("Repórter"))
+    m.get_latest_revision().publish(user=usuario("Editor"))
+    assert Materia.objects.get(pk=m.pk).live
+
+
+def test_reporter_so_edita_o_que_e_seu(capa, autor):
+    reporter = usuario("Repórter")
+    alheia = nova(autor, publicar=False)
+    assert not alheia.permissions_for_user(reporter).can_edit()
+    alheia.owner = reporter
+    alheia.save()
+    assert alheia.permissions_for_user(reporter).can_edit()
+
+
+def test_telas_do_reporter(capa, autor, client):
+    client.force_login(usuario("Repórter"))
+    para = Editoria.objects.get(slug="para")
+    assert client.get("/painel/").status_code == 200
+    tela = client.get(f"/painel/pages/add/redacao/materia/{para.pk}/")
+    assert tela.status_code == 200 and 'name="patrocinado"' not in tela.text
+    assert client.get(f"/painel/pages/add/redacao/editoria/{capa.pk}/").status_code != 200
+    assert client.get("/painel/snippets/redacao/pedidoresposta/").status_code != 200
+
+
+def test_telas_do_editor_e_do_administrador(capa, client):
+    para = Editoria.objects.get(slug="para")
+    client.force_login(usuario("Editor"))
+    assert 'name="patrocinado"' in client.get(f"/painel/pages/add/redacao/materia/{para.pk}/").text
+    assert client.get(f"/painel/pages/add/redacao/editoria/{capa.pk}/").status_code == 200
+    assert client.get("/painel/snippets/redacao/pedidoresposta/").status_code == 200
+    assert client.get("/painel/snippets/redacao/anuncio/").status_code != 200
+    client.force_login(usuario("Administrador"))
+    assert client.get("/painel/snippets/redacao/anuncio/").status_code == 200
+    assert client.get("/painel/users/").status_code == 200
+
+
+@pytest.mark.parametrize("perfil", ["Repórter", "Editor", "Administrador"])
+def test_envio_de_foto_exige_credito(capa, client, perfil):
+    client.force_login(usuario(perfil))
+    b = BytesIO()
+    Image.new("RGB", (40, 30)).save(b, "PNG")
+    for credito, total in (("", 0), ("Fulana", 1)):
+        b.seek(0)
+        b.name = "rio.png"
+        client.post("/painel/images/add/", {
+            "title": "Rio", "file": b, "credito": credito, "collection": 1, "tags": "",
+        })
+        assert Foto.objects.count() == total
+
+
+def test_formulario_valida_e_gera_endereco(capa, autor, client):
+    client.force_login(usuario("Editor"))
+    rota = f"/painel/pages/add/redacao/materia/{Editoria.objects.get(slug='para').pk}/"
+    dados = nested_form_data({
+        "title": "Repórter no rio", "slug": "", "linha_fina": "Linha", "chapeu": "",
+        "corpo": streamfield([("texto", rich_text("<p>Olá</p>"))]),
+        "autorias": inline_formset([]), "erratas": inline_formset([]),
+        "comments": inline_formset([]), "patrocinado": "on", "anunciante": "",
+        "assuntos": "", "foto": "", "seo_title": "", "search_description": "",
+        "go_live_at": "", "expire_at": "", "action-publish": "1",
+    })
+    r = client.post(rota, dados)
+    assert r.status_code == 200 and "Informe o anunciante" in r.text
+    assert not Materia.objects.exists()
+    dados |= nested_form_data({
+        "anunciante": "Loja", "autorias": inline_formset([{"autor": autor.pk}]),
+    })
+    assert client.post(rota, dados).status_code == 302
+    m = Materia.objects.get()
+    assert m.live and m.slug == "reporter-no-rio" and m.selo == "Conteúdo pago por Loja"
+
+
+def test_revisao_aprovada_publica(capa, autor):
+    m = nova(autor, publicar=False)
+    estado = m.get_workflow().start(m, usuario("Repórter"))
+    assert not Materia.objects.get(pk=m.pk).live
+    editor = usuario("Editor")
+    estado.current_task_state.approve(user=editor)
+    assert Materia.objects.get(pk=m.pk).live
+
+
+def test_agendada_so_sai_na_hora(capa, autor):
+    m = nova(autor, publicar=False)
+    m.go_live_at = timezone.now() + timedelta(hours=1)
+    m.save_revision().publish()
+    assert not Materia.objects.get(pk=m.pk).live
+    call_command("publish_scheduled")
+    assert not Materia.objects.get(pk=m.pk).live
+    r = m.get_latest_revision()
+    passado = timezone.now() - timedelta(minutes=1)
+    r.content["go_live_at"] = passado.isoformat()
+    r.approved_go_live_at = passado
+    r.save()
+    call_command("publish_scheduled")
+    assert Materia.objects.get(pk=m.pk).live
+
+
+# Capa
+
+def test_capa_vazia_se_preenche_sem_repetir(capa, autor, client):
+    assert client.get("/").status_code == 200
+    ms = [nova(autor, f"N{i}") for i in range(6)]
+    nova(autor, "Pago", patrocinado=True, anunciante="Loja")
+    d = montar_capa(capa)
+    assert d["manchete"] == ms[5]
+    assert d["chamadas"] == [ms[4], ms[3], ms[2]]
+    bloco = [m.title for m in d["blocos"][0]["materias"]]
+    assert bloco == ["Pago", "N1", "N0"]
+
+
+def test_escolha_do_editor_vale_e_materia_fora_do_ar_e_substituida(capa, autor):
+    antiga, nova_ = nova(autor, "Antiga"), nova(autor, "Nova")
+    capa.manchete = antiga
+    assert montar_capa(capa)["manchete"] == antiga
+    antiga.unpublish()
+    assert montar_capa(capa)["manchete"] == nova_
+
+
+# API
+
+def test_api_nao_mostra_rascunho_nem_aceita_escrita(capa, autor, client):
+    m = nova(autor, "Segredo", publicar=False)
+    PedidoResposta.objects.create(solicitante="Sigiloso", contato="x", pedido="y")
+    for rota in ("capa", "materias", "editorias", "lugares", "autores", "mais-lidas", "anuncios"):
+        r = client.get(f"/api/v1/{rota}/")
+        assert r.status_code == 200 and "Segredo" not in r.text and "Sigiloso" not in r.text
+        assert client.post(f"/api/v1/{rota}/").status_code == 405
+    assert client.get(f"/api/v1/materias/{m.pk}/").status_code == 404
+    assert "Segredo" not in client.get("/api/v1/materias/?busca=segredo").text
+
+
+def test_edicao_em_rascunho_nao_vaza(capa, autor, client):
+    m = nova(autor, "Original")
+    m.title = "Alterada"
+    m.save_revision()
+    assert "Alterada" not in client.get("/api/v1/materias/").text + client.get(m.url).text
+
+
+def test_filtros_e_pagina_invalida(capa, autor, client):
+    m = nova(autor, "Barco")
+    m.lugares.set([Lugar.objects.get(slug="soure")])
+    m.assuntos.add("polícia")
+    m.save()
+    assert list(filtrar(lugar="regiao-marajo")) == [m]
+    assert list(filtrar(lugar="soure", autor="ana", editoria="para", assunto="policia")) == [m]
+    assert not filtrar(editoria="inexistente") and not filtrar(lugar="belem")
+    for p in ("abc", "-1", "999"):
+        assert client.get(f"/api/v1/materias/?pagina={p}").status_code == 200
+
+
+@pytest.mark.parametrize("termo", ["castanha", "Barco", "barco castanha"])
+def test_busca_encontra(capa, autor, termo):
+    m = nova(autor, "Barco")
+    assert list(filtrar(busca=termo)) == [m]
+
+
+@pytest.mark.parametrize("termo", ['"', "'; --", "* AND (", "ção", "%", "a" * 500])
+def test_busca_estranha_nao_quebra(capa, autor, client, termo):
+    nova(autor)
+    assert client.get("/busca/", {"q": termo}).status_code == 200
+
+
+# Links, contagem, anúncios e segurança
+
+def test_link_antigo_redireciona(capa, autor, client, django_capture_on_commit_callbacks):
+    m = nova(autor, "Velho")
+    antigo = m.url
+    m.slug = "novo-endereco"
+    with django_capture_on_commit_callbacks(execute=True):
+        m.save_revision().publish()
+    r = client.get(antigo)
+    assert r.status_code == 301 and r.url.endswith("/para/novo-endereco/")
+
+
+def test_mais_lidas_conta_24_horas(capa, autor, client):
+    a, b = nova(autor, "A"), nova(autor, "B")
+    for _ in range(2):
+        client.get(a.url)
+    client.get(b.url)
+    client.get(b.url, headers={"user-agent": "Googlebot"})
+    LeituraHora.objects.create(materia=b, hora=timezone.now() - timedelta(hours=30), total=99)
+    assert [(m.title, m.lidas) for m in mais_lidas()] == [("A", 2), ("B", 1)]
+
+
+def test_anuncio_vencido_sai_do_ar():
+    agora = timezone.now()
+    base = {"anunciante": "L", "espaco": "topo", "imagem": foto(), "link": "https://e.com"}
+    Anuncio.objects.create(**base, inicio=agora - timedelta(2), fim=agora - timedelta(1))
+    Anuncio.objects.create(**base, inicio=agora + timedelta(1), fim=agora + timedelta(2))
+    assert not Anuncio.objects.no_ar()
+    Anuncio.objects.create(**base, fim=agora + timedelta(1))
+    assert Anuncio.objects.no_ar().count() == 1
+
+
+def test_rss_e_mapas(capa, autor, client):
+    m = nova(autor, "Notícia & cia")
+    nova(autor, "Publi", patrocinado=True, anunciante="Loja")
+    assert "Notícia &amp; cia" in client.get("/rss/para/").text
+    mapa = client.get("/sitemap-noticias.xml").text
+    assert m.full_url in mapa and "Publi" not in mapa
+    assert client.get("/sitemap.xml").status_code == 200
+
+
+def test_cinco_senhas_erradas_bloqueiam(capa, client):
+    usuario("Editor")
+    dados = {"username": "Editor", "password": "errada"}
+    for _ in range(5):
+        r = client.post("/painel/login/", dados)
+    assert r.status_code == 429
+    assert client.post("/painel/login/", {**dados, "password": "x"}).status_code == 429
+
+
+def test_demonstracao_completa(client, settings):
+    settings.DEBUG = True
+    call_command("demonstracao", stdout=StringIO())
+    call_command("demonstracao", stdout=StringIO())
+    assert Materia.objects.live().count() == 14
+    assert Materia.objects.filter(live=False).count() == 1
+    assert client.get("/").status_code == 200
+    for m in Materia.objects.live():
+        assert client.get(m.url).status_code == 200
+    settings.DEBUG = False
+    with pytest.raises(CommandError):
+        call_command("demonstracao")

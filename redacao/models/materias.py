@@ -1,0 +1,254 @@
+"""Editorias, colunas e matérias."""
+from django import forms
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.utils import timezone
+from modelcluster.contrib.taggit import ClusterTaggableManager
+from modelcluster.fields import ParentalKey, ParentalManyToManyField
+from taggit.models import TaggedItemBase
+from wagtail import blocks
+from wagtail.admin.forms import WagtailAdminPageForm
+from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
+from wagtail.fields import StreamField
+from wagtail.images.blocks import ImageChooserBlock
+from wagtail.models import Orderable, Page, PageManager
+from wagtail.query import PageQuerySet
+from wagtail.search import index
+
+PERMISSAO_CONTEUDO_PAGO = "redacao.marcar_conteudo_pago"
+
+
+class MateriaQuerySet(PageQuerySet):
+    def no_ar(self):
+        return self.live().public().order_by("-first_published_at", "-pk")
+
+    def noticias(self):
+        """Só jornalismo: exclui conteúdo pago e opinião."""
+        colunas = Page.objects.type(Coluna)
+        qs = self.no_ar().filter(patrocinado=False)
+        for caminho in colunas.values_list("path", flat=True):
+            qs = qs.exclude(path__startswith=caminho)
+        return qs
+
+
+class Listagem(Page):
+    """Base das páginas que contêm matérias."""
+
+    class Meta:
+        abstract = True
+
+    subpage_types = ["redacao.Materia"]
+    parent_page_types = ["redacao.Capa"]
+
+    def materias(self):
+        return Materia.objects.child_of(self).no_ar()
+
+    def get_context(self, request, *args, **kwargs):
+        from ..consultas import paginar
+
+        contexto = super().get_context(request, *args, **kwargs)
+        contexto["pagina"] = paginar(self.materias(), request.GET.get("pagina"))
+        return contexto
+
+
+class Editoria(Listagem):
+    descricao = models.CharField("descrição", max_length=200, blank=True)
+    content_panels = Page.content_panels + [FieldPanel("descricao")]
+    template = "redacao/lista.html"
+
+    class Meta:
+        verbose_name = "editoria"
+
+
+class Coluna(Listagem):
+    """Espaço de um colunista. Tudo o que sai aqui leva o selo Opinião."""
+
+    colunista = models.ForeignKey(
+        "redacao.Autor", null=True, on_delete=models.PROTECT, related_name="colunas"
+    )
+    descricao = models.CharField("descrição", max_length=200, blank=True)
+    content_panels = Page.content_panels + [FieldPanel("colunista"), FieldPanel("descricao")]
+    template = "redacao/lista.html"
+
+    class Meta:
+        verbose_name = "coluna de opinião"
+        verbose_name_plural = "colunas de opinião"
+
+
+class CorpoBlock(blocks.StreamBlock):
+    texto = blocks.RichTextBlock(
+        label="Texto", icon="pilcrow",
+        features=["h2", "h3", "bold", "italic", "link", "ol", "ul"],
+    )
+    foto = blocks.StructBlock(
+        [
+            ("imagem", ImageChooserBlock(label="Foto")),
+            ("legenda", blocks.CharBlock(required=False, help_text="Vazia: usa a do acervo.")),
+        ],
+        label="Foto", icon="image", template="redacao/blocos/foto.html",
+    )
+    citacao = blocks.StructBlock(
+        [("frase", blocks.TextBlock()), ("autor", blocks.CharBlock(label="Quem disse"))],
+        label="Citação", icon="openquote", template="redacao/blocos/citacao.html",
+    )
+
+
+class AssuntoMateria(TaggedItemBase):
+    content_object = ParentalKey(
+        "redacao.Materia", on_delete=models.CASCADE, related_name="assuntos_ligados"
+    )
+
+
+class MateriaForm(WagtailAdminPageForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "slug" in self.fields:
+            # Vazio, o Wagtail gera o endereço pelo título ao salvar.
+            self.fields["slug"].required = False
+
+    def clean(self):
+        dados = super().clean()
+        if not self.is_deferred_validation:
+            pago = dados.get("patrocinado", self.instance.patrocinado)
+            anunciante = dados.get("anunciante", self.instance.anunciante)
+            if pago and not (anunciante or "").strip():
+                campo = "anunciante" if "anunciante" in self.fields else None
+                self.add_error(campo, "Informe o anunciante do conteúdo pago.")
+        return dados
+
+
+class Materia(Page):
+    chapeu = models.CharField(
+        "chapéu", max_length=40, blank=True, help_text="Palavra curta acima do título."
+    )
+    linha_fina = models.CharField(
+        max_length=250, help_text="Frase que completa o título."
+    )
+    foto = models.ForeignKey(
+        "redacao.Foto", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+        verbose_name="foto principal",
+    )
+    corpo = StreamField(CorpoBlock(), verbose_name="texto da matéria")
+    lugares = ParentalManyToManyField("redacao.Lugar", blank=True, related_name="materias")
+    assuntos = ClusterTaggableManager(
+        "assuntos", through=AssuntoMateria, blank=True,
+        help_text="Separe por vírgula. Exemplo: polícia, saúde.",
+    )
+    patrocinado = models.BooleanField("conteúdo pago", default=False)
+    anunciante = models.CharField(max_length=120, blank=True)
+
+    objects = PageManager.from_queryset(MateriaQuerySet)()
+    base_form_class = MateriaForm
+    parent_page_types = ["redacao.Editoria", "redacao.Coluna"]
+    subpage_types = []
+    template = "redacao/materia.html"
+
+    content_panels = [
+        FieldPanel("chapeu"),
+        *Page.content_panels,
+        FieldPanel("linha_fina"),
+        InlinePanel("autorias", label="Autor", heading="Autores", min_num=1),
+        FieldPanel("foto"),
+        FieldPanel("corpo"),
+        FieldPanel("lugares", widget=forms.SelectMultiple(attrs={"size": 8})),
+        FieldPanel("assuntos"),
+        MultiFieldPanel(
+            [
+                FieldPanel("patrocinado", permission=PERMISSAO_CONTEUDO_PAGO),
+                FieldPanel("anunciante", permission=PERMISSAO_CONTEUDO_PAGO),
+            ],
+            heading="Conteúdo pago",
+        ),
+        InlinePanel("erratas", label="Errata", heading="Erratas"),
+    ]
+    search_fields = Page.search_fields + [
+        index.SearchField("chapeu"),
+        index.SearchField("linha_fina", boost=2),
+        index.SearchField("corpo"),
+    ]
+
+    class Meta:
+        verbose_name = "matéria"
+        verbose_name_plural = "matérias"
+        permissions = [("marcar_conteudo_pago", "Pode marcar conteúdo pago")]
+
+    @property
+    def secao(self):
+        return self.get_parent().specific
+
+    @property
+    def opiniao(self):
+        return isinstance(self.secao, Coluna)
+
+    @property
+    def selo(self):
+        """Calculado, nunca digitado: por isso não há como publicar sem ele."""
+        if self.patrocinado:
+            return f"Conteúdo pago por {self.anunciante}"
+        return "Opinião" if self.opiniao else ""
+
+    @property
+    def autores(self):
+        return [a.autor for a in self.autorias.select_related("autor").order_by("sort_order")]
+
+    @property
+    def atualizada(self):
+        """Só mostra 'atualizado em' se mudou mais de um minuto após a estreia."""
+        if not (self.first_published_at and self.last_published_at):
+            return False
+        return (self.last_published_at - self.first_published_at).total_seconds() > 60
+
+    def pendencias(self):
+        faltas = []
+        if not self.linha_fina.strip():
+            faltas.append("Falta a linha fina.")
+        if not len(self.corpo):
+            faltas.append("Falta o texto da matéria.")
+        if not self.autorias.all():
+            faltas.append("Falta ao menos um autor.")
+        if self.patrocinado and not self.anunciante.strip():
+            faltas.append("Conteúdo pago precisa do nome do anunciante.")
+        fotos = [self.foto] if self.foto else []
+        fotos += [b.value["imagem"] for b in self.corpo if b.block_type == "foto"]
+        faltas += [
+            f'A foto "{f.title}" está sem crédito.' for f in fotos if f and not f.tem_credito
+        ]
+        return faltas
+
+    def publish(self, revision, *args, **kwargs):
+        """Barreira final: vale para painel, agendamento, aprovação e código."""
+        faltas = revision.as_object().pendencias()
+        if faltas:
+            raise ValidationError(faltas)
+        return super().publish(revision, *args, **kwargs)
+
+    def serve(self, request, *args, **kwargs):
+        from ..consultas import registrar_leitura
+
+        resposta = super().serve(request, *args, **kwargs)
+        if request.method == "GET":
+            registrar_leitura(self, request.headers.get("User-Agent", ""))
+        return resposta
+
+    def get_context(self, request, *args, **kwargs):
+        contexto = super().get_context(request, *args, **kwargs)
+        contexto["relacionadas"] = (
+            Materia.objects.sibling_of(self, inclusive=False).no_ar()[:3] if self.pk else []
+        )
+        return contexto
+
+
+class AutoriaMateria(Orderable):
+    materia = ParentalKey(Materia, on_delete=models.CASCADE, related_name="autorias")
+    autor = models.ForeignKey(
+        "redacao.Autor", on_delete=models.PROTECT, related_name="autorias"
+    )
+    panels = [FieldPanel("autor")]
+
+
+class Errata(Orderable):
+    materia = ParentalKey(Materia, on_delete=models.CASCADE, related_name="erratas")
+    estava_errado = models.TextField("o que estava errado")
+    correcao = models.TextField("correção")
+    data = models.DateTimeField(default=timezone.now)
+    panels = [FieldPanel("estava_errado"), FieldPanel("correcao"), FieldPanel("data")]

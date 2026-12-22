@@ -1,0 +1,1 @@
+{% load wagtailimages_tags %}<figure>{% image value.imagem width-1200 loading="lazy" %}<figcaption>{{ value.legenda|default:value.imagem.legenda }} Foto: {{ value.imagem.credito }}</figcaption></figure>

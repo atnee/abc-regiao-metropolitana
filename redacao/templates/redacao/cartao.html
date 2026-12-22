@@ -1,0 +1,6 @@
+{% load wagtailcore_tags wagtailimages_tags %}<article class="cartao">
+{% if m.foto and not sem_foto %}<a href="{% pageurl m %}" tabindex="-1" aria-hidden="true">{% image m.foto fill-640x360 alt="" loading="lazy" %}</a>{% endif %}
+{% if m.selo %}<span class="selo">{{ m.selo }}</span>{% elif m.chapeu %}<span class="chapeu">{{ m.chapeu }}</span>{% endif %}
+<h3><a href="{% pageurl m %}">{{ m.title }}</a></h3>
+{% if not curto %}<p>{{ m.linha_fina }}</p>{% endif %}
+</article>

@@ -1,0 +1,22 @@
+{% extends "redacao/base.html" %}{% load wagtailcore_tags %}
+{% block titulo %}Notícias do Pará{% endblock %}
+{% block conteudo %}
+<h1 class="oculto">Notícias do Pará</h1>
+{% if not capa.manchete %}<p>Nenhuma matéria publicada ainda.</p>{% endif %}
+<section class="destaques" aria-label="Destaques">
+  {% if capa.manchete %}<div class="manchete">{% include "redacao/cartao.html" with m=capa.manchete %}</div>{% endif %}
+  <div class="chamadas">{% for m in capa.chamadas %}{% include "redacao/cartao.html" with curto=1 %}{% endfor %}</div>
+</section>
+<div class="colunas">
+  <div>
+    {% for b in capa.blocos %}<section><h2><a href="{% pageurl b.editoria %}">{{ b.editoria.title }}</a></h2>
+    <div class="grade">{% for m in b.materias %}{% include "redacao/cartao.html" with curto=1 %}{% endfor %}</div></section>{% endfor %}
+  </div>
+  <aside>
+    <h2>Últimas notícias</h2>
+    <ul>{% for m in capa.ultimas %}<li><time datetime="{{ m.first_published_at|date:'c' }}">{{ m.first_published_at|date:"H:i" }}</time> <a href="{% pageurl m %}">{{ m.title }}</a></li>{% endfor %}</ul>
+    {% if mais_lidas %}<h2>Mais lidas</h2><ol>{% for m in mais_lidas %}<li><a href="{% pageurl m %}">{{ m.title }}</a></li>{% endfor %}</ol>{% endif %}
+    {% include "redacao/anuncio.html" with a=anuncios.lateral %}
+  </aside>
+</div>
+{% endblock %}

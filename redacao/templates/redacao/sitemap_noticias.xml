@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+{% for m in materias %}<url><loc>{{ m.full_url }}</loc><news:news><news:publication><news:name>O Paraense</news:name><news:language>pt</news:language></news:publication><news:publication_date>{{ m.first_published_at|date:"c" }}</news:publication_date><news:title>{{ m.title }}</news:title></news:news></url>
+{% endfor %}</urlset>

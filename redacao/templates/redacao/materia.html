@@ -1,0 +1,22 @@
+{% extends "redacao/base.html" %}{% load wagtailcore_tags wagtailimages_tags %}
+{% block meta %}<meta name="description" content="{{ page.search_description|default:page.linha_fina }}">
+<link rel="canonical" href="{{ page.full_url }}">
+<meta property="og:type" content="article"><meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.linha_fina }}"><meta property="og:url" content="{{ page.full_url }}">
+{% if page.foto %}{% image page.foto fill-1200x630 format-jpeg as og %}<meta property="og:image" content="{{ og.full_url }}">{% endif %}{% endblock %}
+{% block conteudo %}
+<article class="materia">
+  <p>{% if page.selo %}<span class="selo">{{ page.selo }}</span>{% endif %} <span class="chapeu">{{ page.chapeu|default:page.secao.title }}</span></p>
+  <h1>{{ page.title }}</h1>
+  <p class="linha-fina">{{ page.linha_fina }}</p>
+  <p class="assina">Por {% for a in page.autores %}<a href="{% url 'autor' a.slug %}">{{ a.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}<br>
+  {% if page.first_published_at %}<time datetime="{{ page.first_published_at|date:'c' }}">{{ page.first_published_at|date:"d/m/Y, H:i" }}</time>{% if page.atualizada %}. Atualizada em {{ page.last_published_at|date:"d/m/Y, H:i" }}{% endif %}{% else %}Rascunho{% endif %}</p>
+  {% if page.foto %}<figure>{% image page.foto fill-1200x675 %}<figcaption>{{ page.foto.legenda }} Foto: {{ page.foto.credito }}</figcaption></figure>{% endif %}
+  {% for e in page.erratas.all %}<aside class="errata"><strong>Errata, {{ e.data|date:"d/m/Y, H:i" }}</strong><p>{{ e.estava_errado }} {{ e.correcao }}</p></aside>{% endfor %}
+  {% include_block page.corpo %}
+  <p class="etiquetas">{% for l in page.lugares.all %}<a href="{% url 'lugar' l.slug %}">{{ l }}</a>{% endfor %}{% for t in page.assuntos.all %}<a href="{% url 'assunto' t.slug %}">{{ t.name }}</a>{% endfor %}</p>
+  <p><a class="botao" href="https://wa.me/?text={{ page.title|urlencode:'' }}%20{{ page.full_url|urlencode:'' }}" rel="noopener">Enviar por WhatsApp</a></p>
+  {% include "redacao/anuncio.html" with a=anuncios.materia %}
+</article>
+{% if relacionadas %}<section><h2>Leia também</h2><div class="grade">{% for m in relacionadas %}{% include "redacao/cartao.html" with curto=1 %}{% endfor %}</div></section>{% endif %}
+{% endblock %}

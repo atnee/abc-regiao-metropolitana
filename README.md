@@ -1,0 +1,50 @@
+# O Paraense
+
+Sistema por trás do portal de notícias O Paraense: banco de dados, painel da redação, capa, busca e API. Feito em Python com Wagtail 7.4 e Django 5.2. O visual das páginas é provisório e será trocado quando o design existir.
+
+## Ver funcionando
+
+É preciso ter Python 3.10 ou mais novo. No Windows, dê dois cliques em `iniciar.bat`. No Mac ou Linux, rode `python3 iniciar.py`. Na primeira vez ele instala tudo e cria conteúdo fictício, o que leva alguns minutos; depois abre em segundos.
+
+O site fica em <http://localhost:8000> e o painel em <http://localhost:8000/painel/>. Os acessos abaixo só existem na demonstração, e a senha de todos é `demo-paraense-2026`.
+
+| Usuário | O que faz |
+| --- | --- |
+| `reporter` | Escreve, envia fotos e manda para revisão |
+| `editor` | Revisa, agenda, publica e monta a capa |
+| `admin` | Tudo do editor, mais usuários e anúncios |
+
+Para recomeçar do zero, apague `db.sqlite3` e a pasta `media`.
+
+## Roteiro de demonstração
+
+1. Entre como `reporter`, abra Páginas, O Paraense, Pará e crie uma matéria. Tente enviar sem autor: o sistema recusa.
+2. Complete a matéria e escolha "Enviar para Revisão do editor".
+3. Em outra janela anônima, entre como `editor`. A matéria aparece em "Aguardando sua revisão". Escolha "Aprovar e publicar".
+4. Ainda como `editor`, edite a página O Paraense, troque a manchete e publique. Abra o site.
+5. Abra a matéria da Loja de Exemplo para ver o selo de conteúdo pago, que ninguém consegue retirar pelo texto.
+
+## Regras que o sistema garante
+
+Nenhuma matéria vai ao ar sem linha fina, texto e autor. Foto sem crédito não entra no acervo. Conteúdo pago exige o nome do anunciante e leva selo automático; textos em colunas levam o selo Opinião. O repórter não publica, não marca conteúdo pago e não vê pedidos de resposta. Se o editor deixar espaços vazios na capa, entram as notícias mais recentes, sem repetir. Quando o endereço de uma matéria muda, o link antigo redireciona.
+
+## API
+
+Somente leitura, em `/api/v1/`: `capa/`, `materias/`, `materias/<id>/`, `editorias/`, `lugares/`, `autores/`, `mais-lidas/` e `anuncios/`. A lista de matérias aceita `editoria`, `lugar`, `autor`, `assunto`, `busca` e `pagina`. As regiões usam o prefixo `regiao-`, como em `?lugar=regiao-marajo`, e incluem todos os seus municípios. Há também `/rss/`, `/rss/<editoria>/`, `/sitemap.xml` e `/sitemap-noticias.xml`.
+
+A contagem de mais lidas acontece quando a página da matéria é aberta neste site. Se o design futuro for um site separado, que só consome a API, será preciso criar um registro de leitura para ele.
+
+## Desenvolvimento
+
+```
+pip install -r requirements-dev.txt
+pytest
+```
+
+As regras de capa, filtros e leitura ficam em `redacao/consultas.py`; perfis, editorias e fluxo de revisão, em `redacao/preparo.py`; os cadastros, em `redacao/models/`.
+
+## Antes de publicar na internet
+
+Ainda faltam a verificação em duas etapas no login, as cópias de segurança diárias e a hospedagem. O sistema já aceita PostgreSQL por `DATABASE_URL` e só liga fora da demonstração com `DJANGO_SECRET_KEY` definida. As demais variáveis estão em `config/settings.py`. No servidor, rode `python manage.py preparar` uma vez e `python manage.py publish_scheduled` a cada minuto. Nunca use `DJANGO_DEBUG=1` nem o comando `demonstracao` em um site público.
+
+A lista de municípios vem do cadastro do IBGE, agrupada pelas 12 regiões de integração do Estado.
