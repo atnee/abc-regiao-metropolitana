@@ -3,6 +3,8 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
+from django.utils.functional import cached_property
+from django.utils.html import format_html
 from modelcluster.contrib.taggit import ClusterTaggableManager
 from modelcluster.fields import ParentalKey, ParentalManyToManyField
 from taggit.models import TaggedItemBase
@@ -52,8 +54,18 @@ class Listagem(Page):
 
 
 class Editoria(Listagem):
+    class Cor(models.TextChoices):
+        """Cores do projeto gráfico impresso. Os tons ficam em site.css."""
+
+        VERMELHO = "vermelho", "Vermelho"
+        AZUL = "azul", "Azul"
+        ROXO = "roxo", "Roxo"
+        VERDE = "verde", "Verde"
+        LARANJA = "laranja", "Laranja"
+
     descricao = models.CharField("descrição", max_length=200, blank=True)
-    content_panels = Page.content_panels + [FieldPanel("descricao")]
+    cor = models.CharField(max_length=10, choices=Cor.choices, default=Cor.VERMELHO)
+    content_panels = Page.content_panels + [FieldPanel("descricao"), FieldPanel("cor")]
     template = "redacao/lista.html"
 
     class Meta:
@@ -62,6 +74,8 @@ class Editoria(Listagem):
 
 class Coluna(Listagem):
     """Espaço de um colunista. Tudo o que sai aqui leva o selo Opinião."""
+
+    cor = "preto"
 
     colunista = models.ForeignKey(
         "redacao.Autor", null=True, on_delete=models.PROTECT, related_name="colunas"
@@ -90,6 +104,13 @@ class CorpoBlock(blocks.StreamBlock):
     citacao = blocks.StructBlock(
         [("frase", blocks.TextBlock()), ("autor", blocks.CharBlock(label="Quem disse"))],
         label="Citação", icon="openquote", template="redacao/blocos/citacao.html",
+    )
+    subtitulo = blocks.CharBlock(
+        label="Intertítulo", icon="title", template="redacao/blocos/subtitulo.html"
+    )
+    olho = blocks.TextBlock(
+        label="Olho", icon="pick", max_length=180, template="redacao/blocos/olho.html",
+        help_text="Frase curta em destaque, na cor da editoria.",
     )
 
 
@@ -121,6 +142,10 @@ class Materia(Page):
     chapeu = models.CharField(
         "chapéu", max_length=40, blank=True, help_text="Palavra curta acima do título."
     )
+    trecho_colorido = models.CharField(
+        max_length=120, blank=True,
+        help_text="Parte do título que sai na cor da editoria. Copie igual ao título.",
+    )
     linha_fina = models.CharField(
         max_length=250, help_text="Frase que completa o título."
     )
@@ -146,6 +171,7 @@ class Materia(Page):
     content_panels = [
         FieldPanel("chapeu"),
         *Page.content_panels,
+        FieldPanel("trecho_colorido"),
         FieldPanel("linha_fina"),
         InlinePanel("autorias", label="Autor", heading="Autores", min_num=1),
         FieldPanel("foto"),
@@ -172,9 +198,17 @@ class Materia(Page):
         verbose_name_plural = "matérias"
         permissions = [("marcar_conteudo_pago", "Pode marcar conteúdo pago")]
 
-    @property
+    @cached_property
     def secao(self):
         return self.get_parent().specific
+
+    @property
+    def titulo_marcado(self):
+        trecho = self.trecho_colorido.strip()
+        if not trecho or trecho not in self.title:
+            return self.title
+        antes, depois = self.title.split(trecho, 1)
+        return format_html("{}<em>{}</em>{}", antes, trecho, depois)
 
     @property
     def opiniao(self):

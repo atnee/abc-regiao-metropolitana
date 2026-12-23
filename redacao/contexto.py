@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from .models import Anuncio, Editoria
 
 
@@ -8,4 +10,5 @@ def site(request):
     anuncios = {}
     for anuncio in Anuncio.objects.no_ar().select_related("imagem"):
         anuncios.setdefault(anuncio.espaco, anuncio)
-    return {"menu": Editoria.objects.live().public().order_by("path"), "anuncios": anuncios}
+    return {"menu": Editoria.objects.live().public().order_by("path"), "anuncios": anuncios,
+            "demonstracao": settings.DEBUG}

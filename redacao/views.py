@@ -15,7 +15,7 @@ def _lista(request, titulo, qs, **extra):
 def busca(request):
     termo = request.GET.get("q", "").strip()
     qs = filtrar(busca=termo) if termo else filtrar().none()
-    return _lista(request, f"Busca: {termo}" if termo else "Busca", qs, termo=termo)
+    return _lista(request, "Busca", qs, termo=termo, mostrar_busca=True)
 
 
 def por_autor(request, slug):

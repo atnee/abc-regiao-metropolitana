@@ -1,6 +1,6 @@
 # O Paraense
 
-Sistema por trás do portal de notícias O Paraense: banco de dados, painel da redação, capa, busca e API. Feito em Python com Wagtail 7.4 e Django 5.2. O visual das páginas é provisório e será trocado quando o design existir.
+Sistema por trás do portal de notícias O Paraense: banco de dados, painel da redação, capa, busca e API. Feito em Python com Wagtail 7.4 e Django 5.2. O visual traduz para a web o projeto gráfico do jornal impresso.
 
 ## Ver funcionando
 
@@ -18,7 +18,7 @@ Para recomeçar do zero, apague `db.sqlite3` e a pasta `media`.
 
 ## Roteiro de demonstração
 
-1. Entre como `reporter`, abra Páginas, O Paraense, Pará e crie uma matéria. Tente enviar sem autor: o sistema recusa.
+1. Entre como `reporter`, abra Páginas, O Paraense, Cidade e crie uma matéria. Tente enviar sem autor: o sistema recusa.
 2. Complete a matéria e escolha "Enviar para Revisão do editor".
 3. Em outra janela anônima, entre como `editor`. A matéria aparece em "Aguardando sua revisão". Escolha "Aprovar e publicar".
 4. Ainda como `editor`, edite a página O Paraense, troque a manchete e publique. Abra o site.
@@ -27,6 +27,12 @@ Para recomeçar do zero, apague `db.sqlite3` e a pasta `media`.
 ## Regras que o sistema garante
 
 Nenhuma matéria vai ao ar sem linha fina, texto e autor. Foto sem crédito não entra no acervo. Conteúdo pago exige o nome do anunciante e leva selo automático; textos em colunas levam o selo Opinião. O repórter não publica, não marca conteúdo pago e não vê pedidos de resposta. Se o editor deixar espaços vazios na capa, entram as notícias mais recentes, sem repetir. Quando o endereço de uma matéria muda, o link antigo redireciona.
+
+## Visual
+
+Tudo fica em `redacao/static/redacao/site.css` e em `redacao/templates/redacao/`. O logo saiu em vetor do PDF do jornal. As fontes são as mesmas do impresso: Rubik nos títulos, Aleo no texto e Oswald nas faixas; as três têm licença aberta e acompanham o projeto. A cor de cada editoria se escolhe no painel, ao editar a editoria. Na matéria, "Trecho colorido" pinta parte do título, e o bloco "Olho" cria a caixa colorida de destaque.
+
+As fotos do modelo impresso ficam na pasta `fotos_demo/`, que não vai para o GitHub porque os direitos são de terceiros. Sem essa pasta, a demonstração usa ilustrações.
 
 ## API
 

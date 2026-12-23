@@ -23,7 +23,8 @@ def _foto(request, foto, corte="fill-1200x675|format-webp"):
 def _resumo(request, m):
     return {
         "id": m.pk, "titulo": m.title, "chapeu": m.chapeu, "linha_fina": m.linha_fina,
-        "url": m.get_full_url(request), "secao": {"nome": m.secao.title, "slug": m.secao.slug},
+        "url": m.get_full_url(request), "trecho_colorido": m.trecho_colorido,
+        "secao": {"nome": m.secao.title, "slug": m.secao.slug, "cor": m.secao.cor},
         "selo": m.selo, "opiniao": m.opiniao, "conteudo_pago": m.patrocinado,
         "anunciante": m.anunciante if m.patrocinado else "",
         "autores": [{"nome": a.nome, "slug": a.slug} for a in m.autores],
@@ -78,7 +79,7 @@ def materia(request, pk):
 def listas(request, qual):
     dados = {
         "editorias": lambda: [
-            {"nome": e.title, "slug": e.slug, "descricao": e.descricao}
+            {"nome": e.title, "slug": e.slug, "descricao": e.descricao, "cor": e.cor}
             for e in Editoria.objects.live().public().order_by("path")
         ],
         "lugares": lambda: [

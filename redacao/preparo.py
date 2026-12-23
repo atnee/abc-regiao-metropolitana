@@ -12,7 +12,12 @@ from wagtail.models import (
 
 from .models import Capa, Editoria, Lugar
 
-EDITORIAS = ["Pará", "Política", "Economia", "Amazônia", "Cultura", "Esporte"]
+# Nomes, ordem e cores do projeto gráfico impresso.
+EDITORIAS = [
+    ("Cidade", "vermelho"), ("Política", "azul"), ("Economia", "roxo"),
+    ("Internacional", "azul"), ("Esporte", "verde"), ("Cultura", "laranja"),
+    ("Social", "laranja"),
+]
 REPORTER, EDITOR, ADMINISTRADOR = "Repórter", "Editor", "Administrador"
 
 PAGINAS = {
@@ -70,8 +75,8 @@ def _paginas():
         site.save()
         if antiga and antiga.pk != capa.pk and not antiga.get_children().exists():
             antiga.delete()  # página de boas-vindas do Wagtail
-        for nome in EDITORIAS:
-            capa.add_child(instance=Editoria(title=nome, slug=slugify(nome)))
+        for nome, cor in EDITORIAS:
+            capa.add_child(instance=Editoria(title=nome, slug=slugify(nome), cor=cor))
     return Capa.objects.get(pk=capa.pk)
 
 

@@ -47,7 +47,7 @@ def foto(credito="Fulana"):
 
 
 def nova(autor, titulo="Título", pai=None, publicar=True, **extra):
-    pai = pai or Editoria.objects.get(slug="para")
+    pai = pai or Editoria.objects.get(slug="cidade")
     m = Materia(title=titulo, linha_fina="Linha", live=False,
                 corpo=[("texto", "<p>Texto sobre castanha</p>")], **extra)
     m.autorias = [AutoriaMateria(autor=autor)] if autor else []
@@ -67,7 +67,7 @@ def usuario(perfil):
 def test_preparo_cria_tudo_e_nao_duplica(capa):
     preparar()
     assert Capa.objects.count() == 1
-    assert Editoria.objects.count() == 6
+    assert Editoria.objects.count() == 7
     assert Lugar.objects.filter(regiao=None).count() == 12
     assert Lugar.objects.exclude(regiao=None).count() == 144
     assert set(Group.objects.values_list("name", flat=True)) == {"Repórter", "Editor", "Administrador"}
@@ -112,6 +112,13 @@ def test_opiniao_tem_selo(capa, autor, client):
     assert m.selo == "Opinião" and "Opinião" in client.get(m.url).text
 
 
+def test_trecho_colorido_escapa_e_ignora_trecho_errado(capa, autor):
+    m = nova(autor, "Time <b> vence & sobe", trecho_colorido="vence & sobe")
+    assert str(m.titulo_marcado) == "Time &lt;b&gt; <em>vence &amp; sobe</em>"
+    m.trecho_colorido = "não existe"
+    assert m.titulo_marcado == m.title
+
+
 # Perfis
 
 def test_reporter_nao_publica_e_editor_publica(capa, autor):
@@ -133,7 +140,7 @@ def test_reporter_so_edita_o_que_e_seu(capa, autor):
 
 def test_telas_do_reporter(capa, autor, client):
     client.force_login(usuario("Repórter"))
-    para = Editoria.objects.get(slug="para")
+    para = Editoria.objects.get(slug="cidade")
     assert client.get("/painel/").status_code == 200
     tela = client.get(f"/painel/pages/add/redacao/materia/{para.pk}/")
     assert tela.status_code == 200 and 'name="patrocinado"' not in tela.text
@@ -142,7 +149,7 @@ def test_telas_do_reporter(capa, autor, client):
 
 
 def test_telas_do_editor_e_do_administrador(capa, client):
-    para = Editoria.objects.get(slug="para")
+    para = Editoria.objects.get(slug="cidade")
     client.force_login(usuario("Editor"))
     assert 'name="patrocinado"' in client.get(f"/painel/pages/add/redacao/materia/{para.pk}/").text
     assert client.get(f"/painel/pages/add/redacao/editoria/{capa.pk}/").status_code == 200
@@ -169,9 +176,9 @@ def test_envio_de_foto_exige_credito(capa, client, perfil):
 
 def test_formulario_valida_e_gera_endereco(capa, autor, client):
     client.force_login(usuario("Editor"))
-    rota = f"/painel/pages/add/redacao/materia/{Editoria.objects.get(slug='para').pk}/"
+    rota = f"/painel/pages/add/redacao/materia/{Editoria.objects.get(slug='cidade').pk}/"
     dados = nested_form_data({
-        "title": "Repórter no rio", "slug": "", "linha_fina": "Linha", "chapeu": "",
+        "title": "Repórter no rio", "trecho_colorido": "", "slug": "", "linha_fina": "Linha", "chapeu": "",
         "corpo": streamfield([("texto", rich_text("<p>Olá</p>"))]),
         "autorias": inline_formset([]), "erratas": inline_formset([]),
         "comments": inline_formset([]), "patrocinado": "on", "anunciante": "",
@@ -224,7 +231,7 @@ def test_capa_vazia_se_preenche_sem_repetir(capa, autor, client):
     assert d["manchete"] == ms[5]
     assert d["chamadas"] == [ms[4], ms[3], ms[2]]
     bloco = [m.title for m in d["blocos"][0]["materias"]]
-    assert bloco == ["Pago", "N1", "N0"]
+    assert bloco == ["N1", "N0", "Pago"]
 
 
 def test_escolha_do_editor_vale_e_materia_fora_do_ar_e_substituida(capa, autor):
@@ -261,7 +268,7 @@ def test_filtros_e_pagina_invalida(capa, autor, client):
     m.assuntos.add("polícia")
     m.save()
     assert list(filtrar(lugar="regiao-marajo")) == [m]
-    assert list(filtrar(lugar="soure", autor="ana", editoria="para", assunto="policia")) == [m]
+    assert list(filtrar(lugar="soure", autor="ana", editoria="cidade", assunto="policia")) == [m]
     assert not filtrar(editoria="inexistente") and not filtrar(lugar="belem")
     for p in ("abc", "-1", "999"):
         assert client.get(f"/api/v1/materias/?pagina={p}").status_code == 200
@@ -288,7 +295,7 @@ def test_link_antigo_redireciona(capa, autor, client, django_capture_on_commit_c
     with django_capture_on_commit_callbacks(execute=True):
         m.save_revision().publish()
     r = client.get(antigo)
-    assert r.status_code == 301 and r.url.endswith("/para/novo-endereco/")
+    assert r.status_code == 301 and r.url.endswith("/cidade/novo-endereco/")
 
 
 def test_mais_lidas_conta_24_horas(capa, autor, client):
@@ -314,7 +321,7 @@ def test_anuncio_vencido_sai_do_ar():
 def test_rss_e_mapas(capa, autor, client):
     m = nova(autor, "Notícia & cia")
     nova(autor, "Publi", patrocinado=True, anunciante="Loja")
-    assert "Notícia &amp; cia" in client.get("/rss/para/").text
+    assert "Notícia &amp; cia" in client.get("/rss/cidade/").text
     mapa = client.get("/sitemap-noticias.xml").text
     assert m.full_url in mapa and "Publi" not in mapa
     assert client.get("/sitemap.xml").status_code == 200
@@ -333,7 +340,7 @@ def test_demonstracao_completa(client, settings):
     settings.DEBUG = True
     call_command("demonstracao", stdout=StringIO())
     call_command("demonstracao", stdout=StringIO())
-    assert Materia.objects.live().count() == 14
+    assert Materia.objects.live().count() == 25
     assert Materia.objects.filter(live=False).count() == 1
     assert client.get("/").status_code == 200
     for m in Materia.objects.live():

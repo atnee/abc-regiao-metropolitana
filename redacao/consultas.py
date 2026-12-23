@@ -46,6 +46,7 @@ def montar_capa(capa):
     if capa.pk:
         for editoria in Editoria.objects.child_of(capa).live().public():
             materias = list(editoria.materias().exclude(pk__in=usadas)[:POR_BLOCO])
+            materias.sort(key=lambda m: m.patrocinado)  # anúncio nunca abre a editoria
             if materias:
                 blocos.append({"editoria": editoria, "materias": materias})
     return {

@@ -4,19 +4,25 @@
 <meta property="og:type" content="article"><meta property="og:title" content="{{ page.title }}">
 <meta property="og:description" content="{{ page.linha_fina }}"><meta property="og:url" content="{{ page.full_url }}">
 {% if page.foto %}{% image page.foto fill-1200x630 format-jpeg as og %}<meta property="og:image" content="{{ og.full_url }}">{% endif %}{% endblock %}
+{% block cor %}{{ page.secao.cor }}{% endblock %}
 {% block conteudo %}
+<div class="faixa"><a class="largura" href="{% pageurl page.secao %}">{{ page.secao.title }}</a></div>
 <article class="materia">
-  <p>{% if page.selo %}<span class="selo">{{ page.selo }}</span>{% endif %} <span class="chapeu">{{ page.chapeu|default:page.secao.title }}</span></p>
-  <h1>{{ page.title }}</h1>
-  <p class="linha-fina">{{ page.linha_fina }}</p>
-  <p class="assina">Por {% for a in page.autores %}<a href="{% url 'autor' a.slug %}">{{ a.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}<br>
-  {% if page.first_published_at %}<time datetime="{{ page.first_published_at|date:'c' }}">{{ page.first_published_at|date:"d/m/Y, H:i" }}</time>{% if page.atualizada %}. Atualizada em {{ page.last_published_at|date:"d/m/Y, H:i" }}{% endif %}{% else %}Rascunho{% endif %}</p>
-  {% if page.foto %}<figure>{% image page.foto fill-1200x675 %}<figcaption>{{ page.foto.legenda }} Foto: {{ page.foto.credito }}</figcaption></figure>{% endif %}
-  {% for e in page.erratas.all %}<aside class="errata"><strong>Errata, {{ e.data|date:"d/m/Y, H:i" }}</strong><p>{{ e.estava_errado }} {{ e.correcao }}</p></aside>{% endfor %}
-  {% include_block page.corpo %}
-  <p class="etiquetas">{% for l in page.lugares.all %}<a href="{% url 'lugar' l.slug %}">{{ l }}</a>{% endfor %}{% for t in page.assuntos.all %}<a href="{% url 'assunto' t.slug %}">{{ t.name }}</a>{% endfor %}</p>
-  <p><a class="botao" href="https://wa.me/?text={{ page.title|urlencode:'' }}%20{{ page.full_url|urlencode:'' }}" rel="noopener">Enviar por WhatsApp</a></p>
-  {% include "redacao/anuncio.html" with a=anuncios.materia %}
+  <header>
+    {% if page.selo %}<p class="chapeu"><span class="selo">{{ page.selo }}</span></p>{% elif page.chapeu %}<p class="chapeu">{{ page.chapeu }}</p>{% endif %}
+    <h1>{{ page.titulo_marcado }}</h1>
+    <p class="linha-fina">{{ page.linha_fina }}</p>
+    <div class="assina"><p>{% for a in page.autores %}<a href="{% url 'autor' a.slug %}">{{ a.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <p>{% if page.first_published_at %}<time datetime="{{ page.first_published_at|date:'c' }}">{{ page.first_published_at|date:"d/m/Y, H\hi" }}</time>{% if page.atualizada %}. Atualizada em {{ page.last_published_at|date:"d/m/Y, H\hi" }}{% endif %}{% else %}Rascunho{% endif %}</p></div>
+  </header>
+  {% if page.foto %}<figure class="abertura">{% srcset_image page.foto fill-{800x500,1280x800} sizes="(min-width:1100px) 1040px, 100vw" fetchpriority="high" %}<figcaption>{{ page.foto.legenda }} Foto: {{ page.foto.credito }}</figcaption></figure>{% endif %}
+  <div class="corpo">
+    {% for e in page.erratas.all %}<aside class="errata"><strong>Errata, {{ e.data|date:"d/m/Y, H\hi" }}</strong><p>{{ e.estava_errado }} {{ e.correcao }}</p></aside>{% endfor %}
+    {% for bloco in page.corpo %}<div class="b-{{ bloco.block_type }}{% if forloop.first %} capitular{% endif %}">{% include_block bloco %}</div>{% endfor %}
+    <p class="etiquetas">{% for l in page.lugares.all %}<a href="{% url 'lugar' l.slug %}">{{ l }}</a>{% endfor %}{% for t in page.assuntos.all %}<a href="{% url 'assunto' t.slug %}">{{ t.name }}</a>{% endfor %}</p>
+    <p><a class="botao" href="https://wa.me/?text={{ page.title|urlencode:'' }}%20{{ page.full_url|urlencode:'' }}" rel="noopener">Enviar por WhatsApp</a></p>
+    {% include "redacao/anuncio.html" with a=anuncios.materia %}
+  </div>
 </article>
-{% if relacionadas %}<section><h2>Leia também</h2><div class="grade">{% for m in relacionadas %}{% include "redacao/cartao.html" with curto=1 %}{% endfor %}</div></section>{% endif %}
+{% if relacionadas %}<section class="largura leia"><h2>Leia também</h2><div class="grade">{% for m in relacionadas %}{% include "redacao/cartao.html" with curto=1 %}{% endfor %}</div></section>{% endif %}
 {% endblock %}

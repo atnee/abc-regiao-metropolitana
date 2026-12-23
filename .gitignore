@@ -6,3 +6,6 @@ db.sqlite3*
 media/
 static_coletado/
 .env
+
+# Fotos do modelo impresso: direitos de terceiros, não vão para o GitHub.
+fotos_demo/

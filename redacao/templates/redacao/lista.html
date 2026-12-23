@@ -1,10 +1,14 @@
 {% extends "redacao/base.html" %}
+{% block cor %}{{ page.cor|default:"vermelho" }}{% endblock %}
 {% block conteudo %}
-<h1>{% if titulo %}{{ titulo }}{% else %}{{ page.title }}{% endif %}</h1>
-{% if descricao %}<p>{{ descricao }}</p>{% elif page.descricao %}<p>{{ page.descricao }}</p>{% endif %}
-<div class="grade">{% for m in pagina %}{% include "redacao/cartao.html" %}{% empty %}<p>Nenhuma matéria encontrada.</p>{% endfor %}</div>
+<div class="faixa grande"><h1 class="largura">{% if titulo %}{{ titulo }}{% else %}{{ page.title }}{% endif %}</h1></div>
+<div class="largura lista">
+{% if descricao %}<p class="apoio">{{ descricao }}</p>{% elif page.descricao %}<p class="apoio">{{ page.descricao }}</p>{% endif %}
+{% if mostrar_busca %}<form action="{% url 'busca' %}" role="search"><label class="oculto" for="q">Buscar notícias</label><input id="q" type="search" name="q" value="{{ termo }}" placeholder="Assunto, cidade ou palavra"><button>Buscar</button></form>{% endif %}
+{% for m in pagina %}{% if forloop.first %}{% if not m.patrocinado %}{% include "redacao/cartao.html" with estilo="abre" %}<div class="grade">{% else %}<div class="grade">{% include "redacao/cartao.html" %}{% endif %}{% else %}{% include "redacao/cartao.html" %}{% endif %}{% if forloop.last %}</div>{% endif %}{% empty %}{% if termo or not mostrar_busca %}<p class="apoio">Nenhuma matéria encontrada.</p>{% endif %}{% endfor %}
 {% if pagina.paginator.num_pages > 1 %}<nav class="paginas" aria-label="Páginas">
 {% if pagina.has_previous %}<a href="{% querystring pagina=pagina.previous_page_number %}">Anterior</a>{% endif %}
 <span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
 {% if pagina.has_next %}<a href="{% querystring pagina=pagina.next_page_number %}">Próxima</a>{% endif %}</nav>{% endif %}
+</div>
 {% endblock %}
