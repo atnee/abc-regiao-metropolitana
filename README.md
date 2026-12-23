@@ -29,7 +29,7 @@ Para recomeçar do zero, apague `db.sqlite3` e a pasta `media`. Faça isso tamb�
 
 ## Regras que o sistema garante
 
-Nenhuma matéria vai ao ar sem linha fina, texto e autor. Foto sem crédito não entra no acervo. Conteúdo pago exige o nome do anunciante e leva selo automático; textos em colunas levam o selo Opinião. O jornalista não publica, não marca conteúdo pago e não vê pedidos de resposta. Se o revisor deixar espaços vazios na capa, entram as notícias mais recentes, sem repetir. Quando o endereço de uma matéria muda, o link antigo redireciona.
+Nenhuma matéria vai ao ar sem linha fina, texto e autor. Foto sem crédito não entra no acervo. Conteúdo pago exige o nome do anunciante e leva selo automático; textos em colunas levam o selo Opinião. Devolver uma matéria exige um comentário com o motivo. O jornalista não publica, não marca conteúdo pago e não vê pedidos de resposta. Se o revisor deixar espaços vazios na capa, entram as notícias mais recentes, sem repetir. Quando o endereço de uma matéria muda, o link antigo redireciona.
 
 ## Visual
 

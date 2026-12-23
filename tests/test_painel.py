@@ -82,6 +82,49 @@ def test_revisor_aprova_pela_fila_e_publica(capa, autor, client):
     assert "Rever título" in client.get(INICIO).text
 
 
+def test_devolver_exige_comentario(capa, autor, client):
+    from django.core.exceptions import PermissionDenied
+
+    from redacao.painel import _secoes, fila_de_revisao
+    ana, rui = usuario("Jornalista"), usuario("Revisor")
+    m = dela(ana, autor, "Na fila")
+    m.get_workflow().start(m, ana)
+    endereco = fila_de_revisao(rui, _secoes())[0]["devolver"]
+    estado = m.current_workflow_task_state
+    client.force_login(rui)
+    # Pela fila e, com o mesmo formulário, pela tela de edição.
+    for rota in (endereco, f"/painel/pages/workflow/collect_action_data/{m.pk}/reject/{estado.pk}/"):
+        for vazio in ("", "   "):
+            r = client.post(rota, {"comment": vazio}, headers={"x-requested-with": "XMLHttpRequest"})
+            assert "Escreva o que o jornalista precisa mudar." in r.json()["html"]
+    client.post(endereco, {"comment": ""})
+    with pytest.raises(PermissionDenied):
+        estado.task.specific.on_action(estado, rui, "reject")
+    estado.refresh_from_db()
+    assert estado.status == "in_progress"
+    client.post(endereco, {"comment": "Falta a fonte"})
+    estado.refresh_from_db()
+    assert (estado.status, estado.comment) == ("rejected", "Falta a fonte")
+
+
+def test_instalacao_antiga_passa_a_exigir_comentario(capa, autor):
+    from wagtail.models import GroupApprovalTask, WorkflowTask
+
+    from redacao.models import AprovacaoRevisor
+    antiga = GroupApprovalTask.objects.create(name="Aprovação do editor")
+    antiga.groups.set(Group.objects.filter(name__in=["Revisor", "Administrador"]))
+    WorkflowTask.objects.update(task=antiga)
+    AprovacaoRevisor.objects.all().delete()
+    ana = usuario("Jornalista")
+    m = dela(ana, autor, "Já estava na fila")
+    m.get_workflow().start(m, ana)
+    preparar()
+    preparar()
+    etapa = Materia.objects.get(pk=m.pk).current_workflow_task
+    assert isinstance(etapa, AprovacaoRevisor) and AprovacaoRevisor.objects.count() == 1
+    assert etapa.groups.count() == 2 and not GroupApprovalTask.objects.get(pk=antiga.pk).active
+
+
 def test_jornalista_nao_aprova_nem_pelo_endereco(capa, autor, client):
     ana, rui = usuario("Jornalista"), usuario("Revisor")
     m = dela(ana, autor, "Na fila")

@@ -7,10 +7,10 @@ from django.db import transaction
 from django.utils.text import slugify
 from wagtail.models import (
     Collection, GroupApprovalTask, GroupCollectionPermission, GroupPagePermission, Page, Site,
-    Workflow, WorkflowPage, WorkflowTask,
+    TaskState, Workflow, WorkflowPage, WorkflowTask,
 )
 
-from .models import Capa, Editoria, Lugar
+from .models import AprovacaoRevisor, Capa, Editoria, Lugar
 
 # Nomes, ordem e cores do projeto gráfico impresso.
 EDITORIAS = [
@@ -113,16 +113,23 @@ def _perfis(capa):
 
 def _revisao(capa, grupos):
     Workflow.objects.filter(name="Revisão do editor").update(name=REVISAO)
-    GroupApprovalTask.objects.filter(name="Aprovação do editor").update(name=APROVACAO)
     fluxo, criado = Workflow.objects.get_or_create(name=REVISAO)
     if criado:
-        etapa = GroupApprovalTask.objects.create(name=APROVACAO)
+        etapa = AprovacaoRevisor.objects.create(name=APROVACAO)
         etapa.groups.set([grupos[REVISOR], grupos[ADMINISTRADOR]])
         WorkflowTask.objects.create(workflow=fluxo, task=etapa, sort_order=0)
         WorkflowPage.objects.update_or_create(page=capa, defaults={"workflow": fluxo})
         # O fluxo de fábrica fica ligado à raiz e não deve concorrer com o nosso.
         WorkflowPage.objects.filter(page__depth=1).delete()
         Workflow.objects.exclude(pk=fluxo.pk).update(active=False)
+
+    # Instalações antigas usam a etapa de fábrica, que deixa devolver sem comentário.
+    for antiga in GroupApprovalTask.objects.filter(workflow_tasks__workflow=fluxo):
+        nova = AprovacaoRevisor.objects.create(name=APROVACAO)
+        nova.groups.set(antiga.groups.all())
+        WorkflowTask.objects.filter(workflow=fluxo, task=antiga).update(task=nova)
+        TaskState.objects.filter(task=antiga).update(task=nova)
+        GroupApprovalTask.objects.filter(pk=antiga.pk).update(active=False)
 
 
 @transaction.atomic
