@@ -257,6 +257,20 @@ def test_editoria_abre_com_a_escolha_do_editor_e_nunca_com_anuncio(capa, autor, 
     assert client.get(cidade.url).status_code == 200
 
 
+def test_social_fica_dentro_de_cultura(capa, autor, client):
+    cultura, social = (Editoria.objects.get(slug=s) for s in ("cultura", "social"))
+    assert social.superior == cultura and social.url == "/cultura/social/"
+    m = nova(autor, "Baile", pai=social)
+    assert m.menu_pk == cultura.pk
+    # A matéria aparece nas duas páginas; o menu e a home só têm Cultura.
+    for url in ("/cultura/", "/cultura/social/"):
+        assert "Baile" in client.get(url).text
+    assert list(filtrar(editoria="cultura")) == list(filtrar(editoria="social")) == [m]
+    menu = client.get("/").context["menu"]
+    assert cultura in menu and social not in menu and len(menu) == 6
+    assert not Editoria.can_create_at(social)
+
+
 # API
 
 def test_api_nao_mostra_rascunho_nem_aceita_escrita(capa, autor, client):

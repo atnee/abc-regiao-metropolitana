@@ -8,15 +8,15 @@
 {% block conteudo %}
 <div class="largura com-lateral">
 <article class="materia">
-  <p class="chapeu"><a href="{% pageurl page.secao %}">{{ page.secao.title }}</a>{% if page.selo %}<span class="selo">{{ page.selo }}</span>{% elif page.chapeu %}<span>{{ page.chapeu }}</span>{% endif %}</p>
+  <p class="chapeu">{% if page.secao.superior %}<a href="{% pageurl page.secao.superior %}">{{ page.secao.superior.title }}</a>{% endif %}<a href="{% pageurl page.secao %}">{{ page.secao.title }}</a>{% if page.selo %}<span class="selo">{{ page.selo }}</span>{% elif page.chapeu %}<span>{{ page.chapeu }}</span>{% endif %}</p>
   <h1>{{ page.titulo_marcado }}</h1>
   <p class="linha-fina">{{ page.linha_fina }}</p>
   <div class="assina"><p>{% if page.autores %}Por {% for a in page.autores %}<a href="{% url 'autor' a.slug %}">{{ a.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}<br>
-    {% if page.first_published_at %}<time datetime="{{ page.first_published_at|date:'c' }}">{{ page.first_published_at|date:"d/m/Y, H\hi" }}</time>{% if page.atualizada %}. Atualizada em {{ page.last_published_at|date:"d/m/Y, H\hi" }}{% endif %}{% else %}Rascunho{% endif %}</p>
+    {% if page.first_published_at %}<time datetime="{{ page.first_published_at|date:'c' }}">{{ page.first_published_at|date:"d/m/Y, H\hi" }}</time>{% if page.atualizada %}. Atualizada em <time datetime="{{ page.last_published_at|date:'c' }}">{{ page.last_published_at|date:"d/m/Y, H\hi" }}</time>{% endif %}{% else %}Rascunho{% endif %}</p>
     <a class="botao" href="https://wa.me/?text={{ page.title|urlencode:'' }}%20{{ page.full_url|urlencode:'' }}" rel="noopener">Enviar por WhatsApp</a></div>
   {% if page.foto %}<figure>{% srcset_image page.foto fill-{480x320,1200x800} sizes="(min-width:900px) 50rem, 100vw" fetchpriority="high" %}<figcaption>{{ page.foto.legenda }} {{ page.foto.assinatura }}</figcaption></figure>{% endif %}
   <div class="corpo">
-    {% for e in page.erratas.all %}<aside class="errata"><strong>Errata, {{ e.data|date:"d/m/Y, H\hi" }}</strong><p>{{ e.estava_errado }} {{ e.correcao }}</p></aside>{% endfor %}
+    {% for e in page.erratas.all %}<aside class="errata"><strong>Errata, <time datetime="{{ e.data|date:'c' }}">{{ e.data|date:"d/m/Y, H\hi" }}</time></strong><p>{{ e.estava_errado }} {{ e.correcao }}</p></aside>{% endfor %}
     {% for bloco in page.corpo %}<div class="b-{{ bloco.block_type }}">{% include_block bloco %}</div>{% endfor %}
     <p class="etiquetas">{% for l in page.lugares.all %}<a href="{% url 'lugar' l.slug %}">{{ l }}</a>{% endfor %}{% for t in page.assuntos.all %}<a href="{% url 'assunto' t.slug %}">{{ t.name }}</a>{% endfor %}</p>
     {% include "redacao/anuncio.html" with a=anuncios.materia %}

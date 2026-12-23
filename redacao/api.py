@@ -79,7 +79,8 @@ def materia(request, pk):
 def listas(request, qual):
     dados = {
         "editorias": lambda: [
-            {"nome": e.title, "slug": e.slug, "descricao": e.descricao, "cor": e.cor}
+            {"nome": e.title, "slug": e.slug, "descricao": e.descricao, "cor": e.cor,
+             "dentro_de": e.superior.slug if e.superior else None}
             for e in Editoria.objects.live().public().order_by("path")
         ],
         "lugares": lambda: [

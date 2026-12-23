@@ -73,7 +73,7 @@ def filtrar(editoria="", lugar="", autor="", assunto="", busca=""):
     qs = Materia.objects.no_ar()
     if editoria:
         pai = Editoria.objects.live().filter(slug=editoria).first()
-        qs = qs.child_of(pai) if pai else qs.none()
+        qs = qs.descendant_of(pai) if pai else qs.none()
     if lugar:
         # Região inclui as matérias de todos os seus municípios.
         qs = qs.filter(Q(lugares__slug=lugar) | Q(lugares__regiao__slug=lugar))
@@ -103,7 +103,7 @@ def mais_lidas(limite=5, secao=None):
     desde = timezone.now() - timedelta(hours=24)
     qs = Materia.objects.live().public().filter(patrocinado=False, leituras__hora__gte=desde)
     if secao:
-        qs = qs.child_of(secao)
+        qs = qs.descendant_of(secao)
     return list(
         qs.annotate(lidas=Sum("leituras__total")).order_by("-lidas", "-first_published_at")[:limite]
     )

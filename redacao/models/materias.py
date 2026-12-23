@@ -33,6 +33,10 @@ class MateriaQuerySet(PageQuerySet):
         return qs
 
 
+def no_menu(pagina):
+    return pagina.get_ancestors(inclusive=True).filter(depth=3).values_list("pk", flat=True).first()
+
+
 class Listagem(Page):
     """Base das páginas que contêm matérias."""
 
@@ -43,7 +47,13 @@ class Listagem(Page):
     parent_page_types = ["redacao.Capa"]
 
     def materias(self):
-        return Materia.objects.child_of(self).no_ar()
+        """Inclui as matérias das subeditorias: Cultura traz também as de Social."""
+        return Materia.objects.descendant_of(self).no_ar()
+
+    @cached_property
+    def menu_pk(self):
+        """Editoria do menu a que esta página pertence."""
+        return no_menu(self)
 
     def get_context(self, request, *args, **kwargs):
         from ..consultas import mais_lidas, montar_secao, paginar
@@ -69,6 +79,9 @@ class Editoria(Listagem):
         VERDE = "verde", "Verde"
         LARANJA = "laranja", "Laranja"
 
+    parent_page_types = ["redacao.Capa", "redacao.Editoria"]
+    subpage_types = ["redacao.Materia", "redacao.Editoria"]
+
     descricao = models.CharField("descrição", max_length=200, blank=True)
     cor = models.CharField(max_length=10, choices=Cor.choices, default=Cor.VERMELHO)
     manchete = models.ForeignKey(
@@ -82,6 +95,23 @@ class Editoria(Listagem):
 
     class Meta:
         verbose_name = "editoria"
+
+    @classmethod
+    def can_create_at(cls, parent):
+        # Um nível só de subeditoria: Cultura > Social, e não além.
+        return super().can_create_at(parent) and parent.depth <= 3
+
+    @cached_property
+    def superior(self):
+        pai = self.get_parent().specific
+        return pai if isinstance(pai, Editoria) else None
+
+    @cached_property
+    def familia(self):
+        """Editoria principal e suas subeditorias, para a navegação interna."""
+        raiz = self.superior or self
+        filhas = list(Editoria.objects.child_of(raiz).live().public())
+        return [raiz, *filhas] if filhas else []
 
 
 class Coluna(Listagem):
@@ -213,6 +243,10 @@ class Materia(Page):
     @cached_property
     def secao(self):
         return self.get_parent().specific
+
+    @cached_property
+    def menu_pk(self):
+        return no_menu(self)
 
     @property
     def titulo_marcado(self):

@@ -30,7 +30,7 @@ for p,h in pag.items():
     m=re.search(r'<main id="conteudo">(.*?)</main>',h,re.S)[1]
     m=re.sub(r'(id|aria-labelledby)="(t-[^"]+)"',r'\1="\2"',m)
     m=re.sub(r'(wa\.me/\?text=[^"]*?%20)http[^"]*',lambda x:x[1]+quote(PUBLICO+"#"+hid(p),safe=""),m)
-    pai=p.strip("/").split("/");sec=f' data-s="{pai[0]}"' if len(pai)==2 and pai[0] not in("autor","lugar","assunto") else ""
+    pai=p.strip("/").split("/");sec=f' data-s="{pai[0]}"' if len(pai)>=2 and pai[0] not in("autor","lugar","assunto") else ""
     V.append(f'<main class="{c}" data-v="{hid(p)}" data-t="{t}"{sec}{"" if p=="/" else " hidden"}>{troca(m)}</main>')
 b=pag["/"];hd=troca(re.search(r'<header class="cabeca.*?</header>\s*<div class="menu">.*?</nav></div>',b,re.S)[0]);ft=re.sub(r'<p><a href="[^"]*">RSS.*?</p>','',troca(re.search(r'<footer class="rodape">.*?</footer>\s*(?=<|$)',b[b.index('<footer class="rodape">'):],re.S)[0]),flags=re.S)
 css=get("/static/redacao/site.css").decode()
@@ -45,6 +45,13 @@ const ir=()=>{const h=location.hash.slice(1)||"capa",v=vs.find(x=>x.dataset.v===
  bar.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+(v.dataset.s||v.dataset.v)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  scrollTo(0,0);if(h==="busca")document.getElementById("q").focus()};
 addEventListener("hashchange",ir);ir();
+// Data de Belém, sempre a de hoje; as notícias da demonstração andam junto, em dias inteiros.
+const DIA=864e5,ts=[...document.querySelectorAll("time[datetime]")].filter(t=>/\\d\\d\\/\\d\\d\\/\\d{4}/.test(t.textContent)),
+ base=ts.map(t=>Date.parse(t.getAttribute("datetime"))),ultima=Math.max(...base),fuso={timeZone:"America/Belem"};
+const datas=()=>{const agora=Date.now(),n=Math.max(0,Math.floor((agora-ultima)/DIA))*DIA;
+ document.querySelector(".data").textContent="Belém, "+new Intl.DateTimeFormat("pt-BR",{...fuso,weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(agora);
+ ts.forEach((t,i)=>t.textContent=t.textContent.replace(/\\d\\d\\/\\d\\d\\/\\d{4}/,new Intl.DateTimeFormat("pt-BR",{...fuso,day:"2-digit",month:"2-digit",year:"numeric"}).format(base[i]+n)))};
+datas();setInterval(datas,6e4);
 const lim=s=>s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase(),q=document.getElementById("q");
 const achar=e=>{e&&e.preventDefault();const t=lim(q.value.trim()),r=document.getElementById("rb"),vistos=new Set;r.replaceChildren();
  if(t)document.querySelectorAll('main:not([data-v="busca"]) .item').forEach(c=>{const l=c.querySelector("h3 a").getAttribute("href");

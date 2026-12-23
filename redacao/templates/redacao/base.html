@@ -20,7 +20,7 @@
     <a class="lupa" href="{% url 'busca' %}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m15.5 15.5 6 6" stroke="currentColor" stroke-width="3"/></svg><span>Buscar</span></a>
   </div>
 </header>
-<div class="menu"><nav class="largura" aria-label="Editorias"><a href="/"{% if page.depth == 2 %} aria-current="page"{% endif %}>Início</a>{% for e in menu %}<a href="{% pageurl e %}"{% if e.pk == page.pk or e.pk == page.secao.pk %} aria-current="page"{% endif %}>{{ e.title }}</a>{% endfor %}</nav></div>
+<div class="menu"><nav class="largura" aria-label="Editorias"><a href="/"{% if page.depth == 2 %} aria-current="page"{% endif %}>Início</a>{% for e in menu %}<a href="{% pageurl e %}"{% if e.pk == page.menu_pk %} aria-current="page"{% endif %}>{{ e.title }}</a>{% endfor %}</nav></div>
 {% include "redacao/anuncio.html" with a=anuncios.topo %}
 <main id="conteudo">{% block conteudo %}{% endblock %}</main>
 <footer class="rodape">

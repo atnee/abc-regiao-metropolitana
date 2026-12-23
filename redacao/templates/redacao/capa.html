@@ -11,7 +11,7 @@
   {% if capa.blocos %}<section class="editorias" aria-labelledby="t-editorias">
     <h2 class="oculto" id="t-editorias">Uma notícia de cada editoria</h2>
     {% for b in capa.blocos %}{% include "redacao/cartao.html" with m=b.materias.0 editoria=b.editoria curto=1 %}{% endfor %}
-    {% include "redacao/anuncio.html" with a=anuncios.lateral %}
   </section>{% endif %}
+  {% include "redacao/anuncio.html" with a=anuncios.lateral %}
 </div>
 {% endblock %}

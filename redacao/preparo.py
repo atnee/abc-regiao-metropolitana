@@ -16,8 +16,9 @@ from .models import Capa, Editoria, Lugar
 EDITORIAS = [
     ("Cidade", "vermelho"), ("Política", "azul"), ("Economia", "roxo"),
     ("Internacional", "azul"), ("Esporte", "verde"), ("Cultura", "laranja"),
-    ("Social", "laranja"),
 ]
+# Páginas que vivem dentro de uma editoria.
+SUBEDITORIAS = [("Cultura", "Social", "laranja")]
 REPORTER, EDITOR, ADMINISTRADOR = "Repórter", "Editor", "Administrador"
 
 PAGINAS = {
@@ -77,6 +78,10 @@ def _paginas():
             antiga.delete()  # página de boas-vindas do Wagtail
         for nome, cor in EDITORIAS:
             capa.add_child(instance=Editoria(title=nome, slug=slugify(nome), cor=cor))
+        for dentro_de, nome, cor in SUBEDITORIAS:
+            Editoria.objects.get(title=dentro_de).add_child(
+                instance=Editoria(title=nome, slug=slugify(nome), cor=cor)
+            )
     return Capa.objects.get(pk=capa.pk)
 
 

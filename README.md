@@ -16,7 +16,7 @@ O site fica em <http://localhost:8000> e o painel em <http://localhost:8000/pain
 | `editor` | Revisa, agenda, publica e monta a capa |
 | `admin` | Tudo do editor, mais usuários e anúncios |
 
-Para recomeçar do zero, apague `db.sqlite3` e a pasta `media`.
+Para recomeçar do zero, apague `db.sqlite3` e a pasta `media`. Faça isso também ao baixar uma versão nova, para a demonstração ser recriada.
 
 ## Roteiro de demonstração
 
@@ -32,7 +32,7 @@ Nenhuma matéria vai ao ar sem linha fina, texto e autor. Foto sem crédito não
 
 ## Visual
 
-Tudo fica em `redacao/static/redacao/site.css` e em `redacao/templates/redacao/`. O logo saiu em vetor do PDF do jornal. As fontes são as mesmas do impresso: Rubik nos títulos, Aleo no texto e Oswald nas faixas; as três têm licença aberta e acompanham o projeto. A cor de cada editoria se escolhe no painel, ao editar a editoria. Na matéria, "Trecho colorido" pinta parte do título, e o bloco "Olho" cria a caixa colorida de destaque.
+Tudo fica em `redacao/static/redacao/site.css` e em `redacao/templates/redacao/`. O logo saiu em vetor do PDF do jornal. As fontes são as mesmas do impresso: Rubik nos títulos, Aleo no texto e Oswald nas faixas; as três têm licença aberta e acompanham o projeto. O menu traz as seis editorias da capa impressa, e Social fica dentro de Cultura. A cor de cada editoria se escolhe no painel, ao editar a editoria. Na matéria, "Trecho colorido" pinta parte do título, e o bloco "Olho" cria a caixa colorida de destaque.
 
 As fotos da prévia são de O Liberal, usadas com licença e apenas como ilustração. Elas não fazem parte do código e não podem ser reutilizadas. Quem roda o sistema por aqui vê ilustrações próprias do projeto, que ficam em `redacao/dados/ilustracoes/`.
 
