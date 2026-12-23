@@ -14,11 +14,11 @@ from django.utils.text import slugify
 from PIL import Image, ImageDraw
 
 from redacao.models import (
-    Anuncio, Autor, AutoriaMateria, ChamadaCapa, Coluna, Editoria, Errata, Foto, LeituraHora, Lugar, Materia,
+    Anuncio, Autor, AutoriaMateria, ChamadaCapa, Coluna, Edicao, Editoria, Errata, Foto, LeituraHora, Lugar, Materia,
 )
 from redacao.preparo import ADMINISTRADOR, EDITOR, REPORTER, preparar
 
-SENHA = "demo-paraense-2026"
+SENHA = "demo-abc-2026"
 USUARIOS = [("reporter", "Repórter", REPORTER), ("editor", "Editor", EDITOR),
             ("admin", "Administrador", ADMINISTRADOR)]
 
@@ -62,6 +62,12 @@ MATERIAS = [
     ("Livro imaginário reúne lendas dos rios", "lendas dos rios", "Obra de exemplo tem vinte histórias", "cultura", "Literatura", ["belem"], ["livros"], ""),
     ("Campanha de exemplo arrecada brinquedos", "", "Pontos fictícios de coleta funcionam até sexta", "social", "Solidariedade", ["ananindeua"], ["comunidade"], ""),
     ("Coral imaginário canta em praça no domingo", "", "Apresentação inventada começa às 18h", "social", "Encontro", ["braganca"], ["música"], ""),
+    ("Trem de exemplo ganha nova parada em Parauapebas", "", "Estação fictícia atenderia três bairros", "cidade", "Ferrovia", ["parauapebas"], ["transporte"], "trem"),
+    ("Ponte imaginária em Marabá recebe nova iluminação", "", "Obra de exemplo termina antes do verão", "cidade", "Infraestrutura", ["maraba"], ["obras"], "ponte"),
+    ("Câmara fictícia de Canaã dos Carajás aprova feira noturna", "", "Texto inventado prevê uma edição por mês", "politica", "Legislativo", ["canaa-dos-carajas"], ["câmara"], ""),
+    ("Produtores de exemplo preparam a safra da castanha", "", "Cooperativa fictícia reúne quarenta famílias", "economia", "Extrativismo", ["sao-joao-do-araguaia", "maraba"], ["castanha"], "castanheira"),
+    ("Quadrilha imaginária de Curionópolis ensaia para o festival", "ensaia para o festival", "Grupo de exemplo tem sessenta brincantes", "cultura", "Dança", ["curionopolis"], ["dança"], ""),
+    ("Time fictício de Parauapebas treina em novo campo", "treina em novo campo", "Gramado de exemplo foi entregue na semana passada", "esporte", "Futebol", ["parauapebas"], ["futebol"], ""),
 ]
 # Se esta pasta existir, a demonstração usa as fotos dela no lugar das ilustrações.
 FOTOS = Path(settings.BASE_DIR) / "fotos_demo"
@@ -107,7 +113,7 @@ def _ilustracao(titulo, nome):
     with (ILUSTRACOES / f"{nome}.jpg").open("rb") as arquivo:
         return Foto.objects.create(
             title=titulo, file=ImageFile(arquivo, name=f"{nome}.jpg"),
-            credito="Ilustração/O Paraense", description=f"Ilustração: {titulo}",
+            credito=f"Ilustração/{settings.NOME_DO_JORNAL}", description=f"Ilustração: {titulo}",
         )
 
 
@@ -146,7 +152,7 @@ class Command(BaseCommand):
                 title=titulo, slug=slugify(titulo)[:80], linha_fina=linha, chapeu=chapeu, live=False,
                 owner=reporter, foto=_foto(titulo, foto) if foto else None,
                 corpo=[
-                    ("texto", "<p>Este texto é fictício e existe apenas para demonstrar o sistema do O Paraense. Nenhum fato, pessoa ou órgão citado é real.</p><p>Na versão final, a equipe escreve aqui pelo painel, com intertítulos, links, listas, fotos e citações.</p>"),
+                    ("texto", "<p>Este texto é fictício e existe apenas para demonstrar o sistema do ABC. Nenhum fato, pessoa ou órgão citado é real.</p><p>Na versão final, a equipe escreve aqui pelo painel, com intertítulos, links, listas, fotos e citações.</p>"),
                     ("olho", "Uma frase forte, na cor da editoria, puxa o leitor para dentro do texto."),
                     ("texto", "<p>O olho, o intertítulo, a foto e a citação são peças que o repórter encaixa entre os parágrafos, na ordem que quiser.</p>"),
                     ("subtitulo", "Como a matéria é montada"),
@@ -160,7 +166,7 @@ class Command(BaseCommand):
             m.assuntos.add(*assuntos)
             m.save()
             m.save_revision(user=reporter).publish()
-            quando = agora - timedelta(minutes=21 * i + 12)
+            quando = agora - timedelta(minutes=18 * i + 12)
             Materia.objects.filter(pk=m.pk).update(first_published_at=quando, last_published_at=quando)
             return Materia.objects.get(pk=m.pk)
 
@@ -192,13 +198,16 @@ class Command(BaseCommand):
         ))
         corrigida.save_revision(user=reporter).publish()
 
+        carajas = Edicao.objects.get(slug="carajas")
+        carajas.manchete = por_foto["trem"]
+        carajas.save_revision().publish()
         capa.manchete = por_foto["brigada"]
         capa.chamadas = [ChamadaCapa(materia=por_foto[n]) for n in ("torcida", "biblioteca", "frete")]
         capa.save_revision().publish()
 
         for i, m in enumerate(sorted(criadas, key=lambda m: m.title[::-1])):
             LeituraHora.objects.create(
-                materia=m, hora=agora.replace(minute=0, second=0, microsecond=0), total=300 - 6 * i
+                materia=m, hora=agora.replace(minute=0, second=0, microsecond=0), total=300 - 5 * i
             )
         Anuncio.objects.create(
             anunciante="Loja de Exemplo", espaco=Anuncio.Espaco.LATERAL, link="https://example.com",

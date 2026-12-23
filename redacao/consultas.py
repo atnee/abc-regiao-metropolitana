@@ -6,7 +6,7 @@ from django.core.paginator import Paginator
 from django.db.models import F, Q, Sum
 from django.utils import timezone
 
-from .models import Editoria, LeituraHora, Materia
+from .models import Edicao, Editoria, LeituraHora, Materia
 
 POR_PAGINA = 20
 CHAMADAS = 3
@@ -60,6 +60,19 @@ def montar_capa(capa):
     return {"manchete": manchete, "chamadas": chamadas, "blocos": blocos, "ultimas": ultimas}
 
 
+def noticias_regionais(capa, usadas):
+    """Três notícias de cada edição regional, para a faixa da home."""
+    usadas = [m.pk for m in usadas if m]
+    faixas = []
+    for edicao in Edicao.objects.child_of(capa).live().public():
+        qs = edicao.materias().filter(patrocinado=False)
+        # Evita repetir o topo da home, mas não esconde a edição se só houver essas.
+        materias = list(qs.exclude(pk__in=usadas)[:CHAMADAS] or qs[:CHAMADAS])
+        if materias:
+            faixas.append({"edicao": edicao, "materias": materias})
+    return faixas
+
+
 def montar_secao(secao):
     """Abertura da página de uma editoria ou coluna: manchete e até três destaques."""
     no_ar = secao.materias().filter(patrocinado=False)
@@ -103,7 +116,7 @@ def mais_lidas(limite=5, secao=None):
     desde = timezone.now() - timedelta(hours=24)
     qs = Materia.objects.live().public().filter(patrocinado=False, leituras__hora__gte=desde)
     if secao:
-        qs = qs.descendant_of(secao)
+        qs = qs.filter(pk__in=secao.materias().values("pk"))
     return list(
         qs.annotate(lidas=Sum("leituras__total")).order_by("-lidas", "-first_published_at")[:limite]
     )

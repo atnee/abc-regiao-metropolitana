@@ -1,4 +1,4 @@
-/* O Paraense na web. Do jornal vêm o logo, as fontes e a cor de cada editoria;
+/* ABC na web. Do jornal vêm o logo, as fontes e a cor de cada editoria;
    a organização é de site: home curta e uma página inicial por editoria. */
 @font-face{font-family:Rubik;src:url(fontes/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
 @font-face{font-family:Oswald;src:url(fontes/oswald.woff2) format("woff2");font-weight:200 700;font-display:swap}
@@ -18,7 +18,7 @@ html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:#111;font:400 1.0625rem/1.5 Aleo,Georgia,serif;color-scheme:light}
 img{display:block;max-width:100%;height:auto}
 h1,h2,h3,p,figure,ol,blockquote{margin:0}
-ol{padding:0;list-style:none}
+ol,ul{margin:0}ol,.regional ul{padding:0;list-style:none}
 a{color:inherit;text-decoration:none}
 a:hover{text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.14em}
 :focus-visible{outline:3px solid var(--letra);outline-offset:3px}
@@ -32,7 +32,7 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--letra)}
 /* Cabeçalho e menu: o menu assume a cor da editoria aberta */
 .identidade{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-block:.7rem}
 .marca{grid-column:2;grid-row:1}
-.marca img{height:5rem;width:auto}
+.marca img{height:6rem;width:auto}
 .data{grid-column:1;grid-row:1;font:400 .92rem/1.35 Rubik,sans-serif;max-width:12rem}
 .lupa{grid-column:3;justify-self:end;display:flex;align-items:center;gap:.5rem;min-height:2.75rem;font:600 1rem/1 Rubik,sans-serif}
 .menu{position:sticky;top:0;z-index:5;background:var(--letra);color:#fff}
@@ -72,6 +72,11 @@ h1 em,h2 em,h3 em{font-style:normal;color:var(--letra)}
 .ultimas ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.25rem}
 .ultimas li{font:500 .95rem/1.28 Rubik,sans-serif}
 .ultimas time{display:block;font-weight:800;color:#cd1719}
+.regional{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:2rem;margin-top:1.75rem;background:#cd1719;color:#fff;padding:1rem 1.5rem}
+.regional img{height:5.2rem;width:auto}
+.regional ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
+.regional li{font:700 1.12rem/1.22 Rubik,sans-serif;letter-spacing:-.015em;border-left:3px solid #ffd500;padding-left:.9rem}
+.regional :focus-visible{outline-color:#fff}
 .editorias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.9rem 1.5rem;margin-top:1.75rem}
 .editorias .foto{margin-bottom:.65rem}.editorias .foto img{aspect-ratio:16/9}
 .editorias h3{font-size:1.18rem;line-height:1.15;font-weight:700}
@@ -130,8 +135,9 @@ blockquote footer{margin-top:.35rem;font:400 .95rem/1.4 Rubik,sans-serif;color:#
 .anuncio{margin-top:1.5rem}aside .anuncio img{max-height:13rem;width:auto}.editorias~.anuncio{width:fit-content;max-width:100%;margin-inline:auto}.editorias~.anuncio img{max-height:11rem;width:auto}
 .anuncio small{display:block;font:400 .82rem/1.4 Rubik,sans-serif;color:#555;margin-bottom:.25rem}
 
-.rodape{margin-top:2.5rem;border-top:3px solid #111;padding-block:1.3rem 1.8rem;font:500 .98rem/1.4 Rubik,sans-serif}
+.rodape{margin-top:2.5rem;background:#cd1719;color:#fff;padding-block:1.3rem 1.8rem;font:500 .98rem/1.4 Rubik,sans-serif}
 .rodape .largura{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2rem;align-items:center}
+.rodape :focus-visible{outline-color:#fff}
 .rodape nav,.rodape p{display:flex;flex-wrap:wrap;gap:.7rem 1.25rem}
 
 @media(max-width:900px){
@@ -140,16 +146,18 @@ blockquote footer{margin-top:.35rem;font:400 .95rem/1.4 Rubik,sans-serif;color:#
   .ultimas{grid-template-columns:minmax(0,1fr);gap:.6rem}
   .ultimas ol{grid-template-columns:minmax(0,1fr);gap:0}
   .ultimas li{display:grid;grid-template-columns:4.1rem minmax(0,1fr);padding:.55rem 0;font-size:1rem}
+  .regional{grid-template-columns:minmax(0,1fr);gap:1rem;padding:1.1rem 1rem}.regional ul{grid-template-columns:minmax(0,1fr);gap:.9rem}
   .editorias{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){
   .identidade{grid-template-columns:1fr auto;padding-block:.5rem}
-  .marca{grid-column:1}.marca img{height:3.9rem}
+  .marca{grid-column:1}.marca img{height:4.6rem}
   .data{display:none}.lupa{grid-column:2}
   .abertura{padding-top:0}.titulo-secao+.abertura{padding-top:.8rem}
   .manchete .foto{margin-inline:-1rem}
   .destaques .linha:has(.foto){grid-template-columns:minmax(0,1fr) 7rem}
   .linha h3,.destaques .linha:not(:has(.foto)) h3{font-size:1.15rem}.destaques .apoio{display:none}
+  .regional{margin-inline:-1rem}
   .editorias{grid-template-columns:minmax(0,1fr);gap:0}
   .editorias .cartao,.editorias .cartao:not(:has(.foto)){border-top:1px solid #cfcfcf;padding:.9rem 0}
   .editorias .cartao:has(.foto){display:grid;grid-template-columns:minmax(0,1fr) 7rem;gap:1rem}

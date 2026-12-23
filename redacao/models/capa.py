@@ -12,7 +12,7 @@ class Capa(Page):
     )
     max_count = 1
     parent_page_types = ["wagtailcore.Page"]
-    subpage_types = ["redacao.Editoria", "redacao.Coluna"]
+    subpage_types = ["redacao.Editoria", "redacao.Coluna", "redacao.Edicao"]
     template = "redacao/capa.html"
     content_panels = Page.content_panels + [
         PageChooserPanel("manchete"),
@@ -23,10 +23,11 @@ class Capa(Page):
         verbose_name = "capa"
 
     def get_context(self, request, *args, **kwargs):
-        from ..consultas import montar_capa
+        from ..consultas import montar_capa, noticias_regionais
 
         contexto = super().get_context(request, *args, **kwargs)
-        contexto["capa"] = montar_capa(self)
+        contexto["capa"] = capa = montar_capa(self)
+        contexto["regionais"] = noticias_regionais(self, [capa["manchete"], *capa["chamadas"]])
         return contexto
 
 

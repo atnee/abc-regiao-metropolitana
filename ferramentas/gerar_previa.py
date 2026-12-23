@@ -31,17 +31,19 @@ for p,h in pag.items():
     m=re.sub(r'(id|aria-labelledby)="(t-[^"]+)"',r'\1="\2"',m)
     m=re.sub(r'(wa\.me/\?text=[^"]*?%20)http[^"]*',lambda x:x[1]+quote(PUBLICO+"#"+hid(p),safe=""),m)
     pai=p.strip("/").split("/");sec=f' data-s="{pai[0]}"' if len(pai)>=2 and pai[0] not in("autor","lugar","assunto") else ""
-    V.append(f'<main class="{c}" data-v="{hid(p)}" data-t="{t}"{sec}{"" if p=="/" else " hidden"}>{troca(m)}</main>')
+    lg=re.search(r'<a class="marca"[^>]*><img src="([^"]+)" alt="([^"]+)"',h);lg=f' data-l="{troca(lg[1])}" data-a="{lg[2]}"'
+    V.append(f'<main class="{c}" data-v="{hid(p)}" data-t="{t}"{sec}{lg}{"" if p=="/" else " hidden"}>{troca(m)}</main>')
 b=pag["/"];hd=troca(re.search(r'<header class="cabeca.*?</header>\s*<div class="menu">.*?</nav></div>',b,re.S)[0]);ft=re.sub(r'<p><a href="[^"]*">RSS.*?</p>','',troca(re.search(r'<footer class="rodape">.*?</footer>\s*(?=<|$)',b[b.index('<footer class="rodape">'):],re.S)[0]),flags=re.S)
 css=get("/static/redacao/site.css").decode()
 import base64
 css=re.sub(r'url\((fontes/[^)]+)\)',lambda m:"url(data:font/woff2;base64,"+base64.b64encode(get("/static/redacao/"+m[1])).decode()+")",css)
 open(O+"/site.css","w").write(css)
-busca='<main class="cor-vermelho" data-v="busca" data-t="Busca | O Paraense" hidden><div class="largura lista"><div class="titulo-secao"><h1>Busca</h1></div><form id="fb" role="search"><label class="oculto" for="q">Buscar notícias</label><input id="q" type="search" placeholder="Assunto, cidade ou palavra"><button>Buscar</button></form><p class="apoio" id="nb"></p><div id="rb"></div></div></main>'
+busca='<main class="cor-vermelho" data-v="busca" data-t="Busca | ABC" hidden><div class="largura lista"><div class="titulo-secao"><h1>Busca</h1></div><form id="fb" role="search"><label class="oculto" for="q">Buscar notícias</label><input id="q" type="search" placeholder="Assunto, cidade ou palavra"><button>Buscar</button></form><p class="apoio" id="nb"></p><div id="rb"></div></div></main>'
 js='''{
 const vs=[...document.querySelectorAll("main[data-v]")],bar=document.querySelector(".menu");
 const ir=()=>{const h=location.hash.slice(1)||"capa",v=vs.find(x=>x.dataset.v===h)||vs[0];
  vs.forEach(x=>x.hidden=x!==v);document.title=v.dataset.t;document.body.className=v.className;
+ const lg=document.querySelector(".marca img");if(v.dataset.l){lg.src=v.dataset.l;lg.alt=v.dataset.a}else{lg.src=vs[0].dataset.l;lg.alt=vs[0].dataset.a}
  bar.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+(v.dataset.s||v.dataset.v)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
  scrollTo(0,0);if(h==="busca")document.getElementById("q").focus()};
 addEventListener("hashchange",ir);ir();
@@ -60,8 +62,8 @@ const achar=e=>{e&&e.preventDefault();const t=lim(q.value.trim()),r=document.get
 document.getElementById("fb").addEventListener("submit",achar);q.addEventListener("input",()=>achar());
 }'''
 open(O+"/index.html","w").write(f'''<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>O Paraense</title><link rel="icon" href="logo.svg" type="image/svg+xml">
-<meta name="robots" content="noindex"><meta name="description" content="Protótipo navegável do site do jornal O Paraense, com home, uma página inicial por editoria, matérias e busca. Logo com círculo vermelho e uma cor por editoria. As notícias são fictícias.">
+<html lang="pt-BR"><head><meta charset="utf-8"><title>ABC</title><link rel="icon" href="icone.svg" type="image/svg+xml">
+<meta name="robots" content="noindex"><meta name="description" content="Protótipo navegável do site do jornal ABC, com home, uma página inicial por editoria, matérias e busca. Logo abc em preto e vermelho e uma cor por editoria, e área própria para Carajás. As notícias são fictícias.">
 <meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="site.css">
 <style>[hidden]{{display:none!important}}:root{{color-scheme:light}}</style></head><body class="cor-vermelho">
 <p class="aviso">Demonstração: notícias fictícias e imagens ilustrativas.</p>
@@ -72,5 +74,5 @@ open(O+"/index.html","w").write(f'''<!DOCTYPE html>
 <script>{js}</script>
 </body></html>''')
 open(O+"/.nojekyll","w").close()
-open(O+"/logo.svg","wb").write(get("/static/redacao/marca/logo.svg"))
+open(O+"/icone.svg","wb").write(get("/static/redacao/marca/icone.svg"))
 print(len(pag),"páginas",len(img),"imagens",re.findall(r'(?:src|href)="/[^"]*"',open(O+"/index.html").read())[:5])

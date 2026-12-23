@@ -106,12 +106,17 @@ class Editoria(Listagem):
         pai = self.get_parent().specific
         return pai if isinstance(pai, Editoria) else None
 
-    @cached_property
-    def familia(self):
-        """Editoria principal e suas subeditorias, para a navegação interna."""
+    @property
+    def abas(self):
+        """Submenu com a editoria principal e suas subeditorias, se houver."""
         raiz = self.superior or self
         filhas = list(Editoria.objects.child_of(raiz).live().public())
-        return [raiz, *filhas] if filhas else []
+        if not filhas:
+            return []
+        return [
+            {"nome": f"Tudo de {p.title}" if p == raiz else p.title, "url": p.url, "atual": p == self}
+            for p in [raiz, *filhas]
+        ]
 
 
 class Coluna(Listagem):

@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib.auth.models import Group, Permission
 from django.db import transaction
 from django.utils.text import slugify
@@ -10,7 +11,7 @@ from wagtail.models import (
     Workflow, WorkflowPage, WorkflowTask,
 )
 
-from .models import Capa, Editoria, Lugar
+from .models import Capa, Edicao, Editoria, Lugar
 
 # Nomes, ordem e cores do projeto gráfico impresso.
 EDITORIAS = [
@@ -19,6 +20,8 @@ EDITORIAS = [
 ]
 # Páginas que vivem dentro de uma editoria.
 SUBEDITORIAS = [("Cultura", "Social", "laranja")]
+# O site principal é o da Região Metropolitana; as edições regionais ficam dentro dele.
+EDICOES = [("Carajás", "regiao-carajas")]
 REPORTER, EDITOR, ADMINISTRADOR = "Repórter", "Editor", "Administrador"
 
 PAGINAS = {
@@ -67,17 +70,21 @@ def _paginas():
     capa = Capa.objects.first()
     if not capa:
         raiz = Page.objects.get(depth=1)
-        capa = raiz.add_child(instance=Capa(title="O Paraense", slug="o-paraense"))
+        capa = raiz.add_child(instance=Capa(title=settings.NOME_DO_JORNAL, slug="capa"))
         site = Site.objects.filter(is_default_site=True).first() or Site(
             hostname="localhost", port=8000, is_default_site=True
         )
         antiga = site.root_page if site.root_page_id else None
-        site.root_page, site.site_name = capa, "O Paraense"
+        site.root_page, site.site_name = capa, settings.NOME_DO_JORNAL
         site.save()
         if antiga and antiga.pk != capa.pk and not antiga.get_children().exists():
             antiga.delete()  # página de boas-vindas do Wagtail
         for nome, cor in EDITORIAS:
             capa.add_child(instance=Editoria(title=nome, slug=slugify(nome), cor=cor))
+        for nome, regiao in EDICOES:
+            capa.add_child(instance=Edicao(
+                title=nome, slug=slugify(nome), regiao=Lugar.objects.get(slug=regiao)
+            ))
         for dentro_de, nome, cor in SUBEDITORIAS:
             Editoria.objects.get(title=dentro_de).add_child(
                 instance=Editoria(title=nome, slug=slugify(nome), cor=cor)

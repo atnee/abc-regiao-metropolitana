@@ -8,4 +8,4 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opcoes):
         preparar()
-        self.stdout.write(self.style.SUCCESS("Estrutura do O Paraense pronta."))
+        self.stdout.write(self.style.SUCCESS("Estrutura do jornal pronta."))

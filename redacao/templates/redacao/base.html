@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block titulo %}{% if titulo %}{{ titulo }}{% else %}{{ page.title }}{% endif %}{% endblock %} | O Paraense</title>
+<title>{% block titulo %}{% if titulo %}{{ titulo }}{% else %}{{ page.title }}{% endif %}{% endblock %} | {{ jornal }}</title>
 {% block meta %}{% endblock %}
-<link rel="icon" href="{% static 'redacao/marca/logo.svg' %}" type="image/svg+xml">
-<link rel="alternate" type="application/rss+xml" title="O Paraense" href="{% url 'rss' %}">
+<link rel="icon" href="{% static 'redacao/marca/icone.svg' %}" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="{{ jornal }}" href="{% url 'rss' %}">
 <link rel="preload" href="{% static 'redacao/fontes/rubik.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'redacao/site.css' %}">
 </head>
@@ -15,18 +15,18 @@
 {% if demonstracao %}<p class="aviso">Demonstração: notícias fictícias e imagens ilustrativas.</p>{% endif %}
 <header class="cabeca">
   <div class="largura identidade">
-    <a class="marca" href="/"><img src="{% static 'redacao/marca/logo-grande-belem.svg' %}" alt="O Paraense, página inicial" width="149" height="80"></a>
+    <a class="marca" href="/">{% if page.logo %}<img src="{% static page.logo %}" alt="{{ jornal }} {{ page.title }}. Ir para a página inicial" height="96">{% else %}<img src="{% static 'redacao/marca/abc-metropolitana.svg' %}" alt="{{ jornal }} Região Metropolitana, página inicial" width="126" height="96">{% endif %}</a>
     <p class="data">Belém, {% filter lower %}{% now "l, j \d\e F \d\e Y" %}{% endfilter %}</p>
     <a class="lupa" href="{% url 'busca' %}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m15.5 15.5 6 6" stroke="currentColor" stroke-width="3"/></svg><span>Buscar</span></a>
   </div>
 </header>
-<div class="menu"><nav class="largura" aria-label="Editorias"><a href="/"{% if page.depth == 2 %} aria-current="page"{% endif %}>Início</a>{% for e in menu %}<a href="{% pageurl e %}"{% if e.pk == page.menu_pk %} aria-current="page"{% endif %}>{{ e.title }}</a>{% endfor %}</nav></div>
+<div class="menu"><nav class="largura" aria-label="Editorias"><a href="/"{% if page.depth == 2 %} aria-current="page"{% endif %}>Início</a>{% for e in edicoes %}<a class="edicao" href="{% pageurl e %}"{% if e.pk == page.menu_pk %} aria-current="page"{% endif %}>{{ e.title }}</a>{% endfor %}{% for e in menu %}<a href="{% pageurl e %}"{% if e.pk == page.menu_pk %} aria-current="page"{% endif %}>{{ e.title }}</a>{% endfor %}</nav></div>
 {% include "redacao/anuncio.html" with a=anuncios.topo %}
 <main id="conteudo">{% block conteudo %}{% endblock %}</main>
 <footer class="rodape">
   <div class="largura">
-    <img src="{% static 'redacao/marca/logo-grande-belem.svg' %}" alt="O Paraense, Grande Belém" width="130" height="70" loading="lazy">
-    <nav aria-label="Rodapé">{% for e in menu %}<a href="{% pageurl e %}">{{ e.title }}</a>{% endfor %}</nav>
+    <img src="{% static 'redacao/marca/abc-metropolitana-negativo.svg' %}" alt="{{ jornal }} Região Metropolitana" width="126" height="96" loading="lazy">
+    <nav aria-label="Rodapé">{% for e in edicoes %}<a href="{% pageurl e %}">{{ e.title }}</a>{% endfor %}{% for e in menu %}<a href="{% pageurl e %}">{{ e.title }}</a>{% endfor %}</nav>
     <p><a href="{% url 'rss' %}">RSS</a> <a href="/painel/">Painel da redação</a></p>
   </div>
 </footer>

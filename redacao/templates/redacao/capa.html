@@ -1,13 +1,17 @@
-{% extends "redacao/base.html" %}{% load wagtailcore_tags %}
+{% extends "redacao/base.html" %}{% load static wagtailcore_tags %}
 {% block titulo %}Notícias do Pará{% endblock %}
 {% block conteudo %}
 <div class="largura">
-  <h1 class="oculto">O Paraense: notícias do Pará</h1>
+  <h1 class="oculto">{{ jornal }}: notícias da Região Metropolitana e do Pará</h1>
   {% if capa.manchete %}{% include "redacao/abertura.html" with m=capa.manchete chamadas=capa.chamadas %}{% else %}<p class="apoio">Nenhuma matéria publicada ainda.</p>{% endif %}
   {% if capa.ultimas %}<section class="ultimas" aria-labelledby="t-ultimas">
     <h2 id="t-ultimas">Últimas</h2>
     <ol>{% for m in capa.ultimas %}<li><time datetime="{{ m.first_published_at|date:'c' }}">{{ m.first_published_at|date:"H\hi" }}</time><a href="{% pageurl m %}">{{ m.title }}</a></li>{% endfor %}</ol>
   </section>{% endif %}
+  {% for f in regionais %}<section class="regional" aria-label="{{ f.edicao.title }}">
+    <a href="{% pageurl f.edicao %}"><img src="{% static f.edicao.logo_negativo %}" alt="{{ jornal }} {{ f.edicao.title }}: ver todas as notícias" width="135" height="83"></a>
+    <ul>{% for m in f.materias %}<li><a href="{% pageurl m %}">{{ m.title }}</a></li>{% endfor %}</ul>
+  </section>{% endfor %}
   {% if capa.blocos %}<section class="editorias" aria-labelledby="t-editorias">
     <h2 class="oculto" id="t-editorias">Uma notícia de cada editoria</h2>
     {% for b in capa.blocos %}{% include "redacao/cartao.html" with m=b.materias.0 editoria=b.editoria curto=1 %}{% endfor %}

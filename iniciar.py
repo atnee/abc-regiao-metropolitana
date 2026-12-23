@@ -1,4 +1,4 @@
-"""Abre a demonstração do O Paraense neste computador. Uso: python iniciar.py"""
+"""Abre a demonstração do ABC neste computador. Uso: python iniciar.py"""
 import os
 import subprocess
 import sys

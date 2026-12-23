@@ -1,4 +1,4 @@
-"""Configurações do O Paraense. Segredos vêm sempre de variáveis de ambiente."""
+"""Configurações do portal. Segredos vêm sempre de variáveis de ambiente."""
 import os
 from pathlib import Path
 
@@ -30,6 +30,7 @@ if DEBUG:
 INSTALLED_APPS = [
     "redacao",
     "wagtail.contrib.redirects",
+    "wagtail.contrib.routable_page",
     "wagtail.contrib.sitemaps",
     "wagtail.embeds",
     "wagtail.sites",
@@ -129,7 +130,9 @@ else:
 
 WAGTAIL_GRAVATAR_PROVIDER_URL = None  # não envia e-mails da equipe a terceiros
 WAGTAIL_ALLOW_UNICODE_SLUGS = False  # endereços sem acento
-WAGTAIL_SITE_NAME = "O Paraense"
+# Nome do jornal: títulos, RSS, painel e textos saem todos daqui.
+NOME_DO_JORNAL = "ABC"
+WAGTAIL_SITE_NAME = NOME_DO_JORNAL
 WAGTAILADMIN_BASE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
 WAGTAILIMAGES_IMAGE_MODEL = "redacao.Foto"
 WAGTAILIMAGES_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif"]

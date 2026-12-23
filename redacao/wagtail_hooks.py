@@ -3,7 +3,7 @@ from wagtail import hooks
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
-from .models import Anuncio, Autor, Coluna, Editoria, Lugar, PedidoResposta
+from .models import Anuncio, Autor, Coluna, Edicao, Editoria, Lugar, PedidoResposta
 
 
 def _cadastro(modelo, icone, ordem, colunas, filtros=()):
@@ -26,6 +26,6 @@ register_snippet(_cadastro(
 
 @hooks.register("before_create_page")
 def so_editor_cria_secao(request, pai, tipo):
-    """Repórter escreve matérias, mas não cria editorias nem colunas."""
-    if tipo in (Editoria, Coluna) and not pai.permissions_for_user(request.user).can_publish_subpage():
+    """Repórter escreve matérias, mas não cria editorias, colunas nem edições."""
+    if tipo in (Editoria, Coluna, Edicao) and not pai.permissions_for_user(request.user).can_publish_subpage():
         raise PermissionDenied

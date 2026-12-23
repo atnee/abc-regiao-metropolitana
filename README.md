@@ -1,6 +1,8 @@
-# O Paraense
+# ABC
 
-Sistema por trás do portal de notícias O Paraense: banco de dados, painel da redação, capa, busca e API. Feito em Python com Wagtail 7.4 e Django 5.2. A home é curta, e cada editoria tem a própria página inicial. Logo, fontes e cores vêm do jornal impresso.
+O projeto nasceu com o nome O Paraense, que ainda aparece no endereço do repositório e da prévia.
+
+Sistema por trás do portal de notícias ABC: banco de dados, painel da redação, capa, busca e API. Feito em Python com Wagtail 7.4 e Django 5.2. A home é curta, e cada editoria tem a própria página inicial. Logo, fontes e cores vêm do jornal impresso.
 
 **[Ver a prévia navegável](https://atnee.github.io/o-paraense/)**: capa, editorias, matérias e busca, com notícias fictícias. O painel da redação só funciona rodando o sistema, como abaixo.
 
@@ -8,7 +10,7 @@ Sistema por trás do portal de notícias O Paraense: banco de dados, painel da r
 
 É preciso ter Python 3.10 ou mais novo. No Windows, dê dois cliques em `iniciar.bat`. No Mac ou Linux, rode `python3 iniciar.py`. Na primeira vez ele instala tudo e cria conteúdo fictício, o que leva alguns minutos; depois abre em segundos.
 
-O site fica em <http://localhost:8000> e o painel em <http://localhost:8000/painel/>. Os acessos abaixo só existem na demonstração, e a senha de todos é `demo-paraense-2026`.
+O site fica em <http://localhost:8000> e o painel em <http://localhost:8000/painel/>. Os acessos abaixo só existem na demonstração, e a senha de todos é `demo-abc-2026`.
 
 | Usuário | O que faz |
 | --- | --- |
@@ -20,19 +22,23 @@ Para recomeçar do zero, apague `db.sqlite3` e a pasta `media`. Faça isso tamb�
 
 ## Roteiro de demonstração
 
-1. Entre como `reporter`, abra Páginas, O Paraense, Cidade e crie uma matéria. Tente enviar sem autor: o sistema recusa.
+1. Entre como `reporter`, abra Páginas, ABC, Cidade e crie uma matéria. Tente enviar sem autor: o sistema recusa.
 2. Complete a matéria e escolha "Enviar para Revisão do editor".
 3. Em outra janela anônima, entre como `editor`. A matéria aparece em "Aguardando sua revisão". Escolha "Aprovar e publicar".
-4. Ainda como `editor`, edite a página O Paraense, troque a manchete e publique. Abra o site. O mesmo vale para a manchete de cada editoria.
+4. Ainda como `editor`, edite a página ABC, troque a manchete e publique. Abra o site. O mesmo vale para a manchete de cada editoria.
 5. Abra a matéria da Loja de Exemplo para ver o selo de conteúdo pago, que ninguém consegue retirar pelo texto.
 
 ## Regras que o sistema garante
 
 Nenhuma matéria vai ao ar sem linha fina, texto e autor. Foto sem crédito não entra no acervo. Conteúdo pago exige o nome do anunciante e leva selo automático; textos em colunas levam o selo Opinião. O repórter não publica, não marca conteúdo pago e não vê pedidos de resposta. Se o editor deixar espaços vazios na capa, entram as notícias mais recentes, sem repetir. Quando o endereço de uma matéria muda, o link antigo redireciona.
 
+## Edições regionais
+
+O site principal é o ABC Região Metropolitana. Carajás é uma área dentro dele, em `/carajas/`, com logo próprio e submenu por editoria. Ela se monta sozinha: toda matéria ligada a um dos 12 municípios da região de Carajás aparece lá, sem publicar duas vezes. O editor só escolhe a manchete. Para abrir outra edição, crie uma página do tipo "edição regional" dentro da home, escolha a região e coloque os logos em `redacao/static/redacao/marca/`, com os nomes `abc-<endereço>.svg` e `abc-<endereço>-negativo.svg`.
+
 ## Visual
 
-Tudo fica em `redacao/static/redacao/site.css` e em `redacao/templates/redacao/`. O logo saiu em vetor do PDF do jornal. As fontes são as mesmas do impresso: Rubik nos títulos, Aleo no texto e Oswald nas faixas; as três têm licença aberta e acompanham o projeto. O menu traz as seis editorias da capa impressa, e Social fica dentro de Cultura. A cor de cada editoria se escolhe no painel, ao editar a editoria. Na matéria, "Trecho colorido" pinta parte do título, e o bloco "Olho" cria a caixa colorida de destaque.
+Tudo fica em `redacao/static/redacao/site.css` e em `redacao/templates/redacao/`. O logo saiu em vetor do PDF do jornal, nas versões colorida e negativa. O nome fica em `NOME_DO_JORNAL`, em `config/settings.py`; os arquivos do logo, em `redacao/static/redacao/marca/`. As fontes são as mesmas do impresso: Rubik nos títulos, Aleo no texto e Oswald nas faixas; as três têm licença aberta e acompanham o projeto. O menu traz as seis editorias da capa impressa, e Social fica dentro de Cultura. A cor de cada editoria se escolhe no painel, ao editar a editoria. Na matéria, "Trecho colorido" pinta parte do título, e o bloco "Olho" cria a caixa colorida de destaque.
 
 As fotos da prévia são de O Liberal, usadas com licença e apenas como ilustração. Elas não fazem parte do código e não podem ser reutilizadas. Quem roda o sistema por aqui vê ilustrações próprias do projeto, que ficam em `redacao/dados/ilustracoes/`.
 

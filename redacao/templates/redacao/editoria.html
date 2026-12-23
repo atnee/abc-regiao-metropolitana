@@ -1,13 +1,13 @@
 {% extends "redacao/base.html" %}{% load wagtailcore_tags %}
-{% block cor %}{{ page.cor }}{% endblock %}
+{% block titulo %}{{ page.title }}{% if page.filtro %}: {{ page.filtro.title }}{% endif %}{% endblock %}{% block cor %}{{ page.cor }}{% endblock %}
 {% block conteudo %}
 <div class="largura">
   <div class="titulo-secao"><h1>{{ page.title }}</h1>{% if page.descricao %}<p>{{ page.descricao }}</p>{% endif %}</div>
-  {% if page.familia %}<nav class="familia" aria-label="Dentro de {{ page.familia.0.title }}">{% for e in page.familia %}<a href="{% pageurl e %}"{% if e.pk == page.pk %} aria-current="page"{% endif %}>{% if forloop.first %}Tudo de {{ e.title }}{% else %}{{ e.title }}{% endif %}</a>{% endfor %}</nav>{% endif %}
+  {% with abas=page.abas %}{% if abas %}<nav class="familia" aria-label="Dentro de {{ page.title }}">{% for a in abas %}<a href="{{ a.url }}"{% if a.atual %} aria-current="page"{% endif %}>{{ a.nome }}</a>{% endfor %}</nav>{% endif %}{% endwith %}
   {% if not topo.manchete and not pagina.object_list %}<p class="apoio">Nenhuma matéria publicada ainda.</p>{% endif %}
   {% if topo.manchete and pagina.number == 1 %}{% include "redacao/abertura.html" with m=topo.manchete chamadas=topo.chamadas %}{% endif %}
   <div class="com-lateral">
-    <div>{% if pagina.object_list %}<h2>Mais de {{ page.title }}</h2>
+    <div>{% if pagina.object_list %}<h2>Mais de {{ page.title }}{% if page.filtro %}: {{ page.filtro.title }}{% endif %}</h2>
       {% for m in pagina %}{% include "redacao/cartao.html" with estilo="item" %}{% endfor %}
       {% include "redacao/paginas.html" %}{% endif %}</div>
     <aside>{% include "redacao/mais_lidas.html" %}{% include "redacao/anuncio.html" with a=anuncios.lateral %}</aside>
