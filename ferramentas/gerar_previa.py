@@ -76,3 +76,5 @@ open(O+"/index.html","w").write(f'''<!DOCTYPE html>
 open(O+"/.nojekyll","w").close()
 open(O+"/icone.svg","wb").write(get("/static/redacao/marca/icone.svg"))
 print(len(pag),"páginas",len(img),"imagens",re.findall(r'(?:src|href)="/[^"]*"',open(O+"/index.html").read())[:5])
+from versao_dos_arquivos import versionar
+versionar()
