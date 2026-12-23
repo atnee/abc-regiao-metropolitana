@@ -9,7 +9,7 @@
     <ol>{% for m in capa.ultimas %}<li><time datetime="{{ m.first_published_at|date:'c' }}">{{ m.first_published_at|date:"H\hi" }}</time><a href="{% pageurl m %}">{{ m.title }}</a></li>{% endfor %}</ol>
   </section>{% endif %}
   {% for f in regionais %}<section class="regional" aria-label="{{ f.edicao.title }}">
-    <a href="{% pageurl f.edicao %}"><img src="{% static f.edicao.logo_negativo %}" alt="{{ jornal }} {{ f.edicao.title }}: ver todas as notícias" width="135" height="83"></a>
+    <a href="{% pageurl f.edicao %}"><img src="{% static f.edicao.logo_negativo %}" alt="{{ jornal }} {{ f.edicao.title }}: ver todas as notícias" width="144" height="83"></a>
     <ul>{% for m in f.materias %}<li><a href="{% pageurl m %}">{{ m.title }}</a></li>{% endfor %}</ul>
   </section>{% endfor %}
   {% if capa.blocos %}<section class="editorias" aria-labelledby="t-editorias">

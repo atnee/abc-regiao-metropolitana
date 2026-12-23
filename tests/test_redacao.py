@@ -405,3 +405,19 @@ def test_demonstracao_completa(client, settings):
     settings.DEBUG = False
     with pytest.raises(CommandError):
         call_command("demonstracao")
+
+
+def test_carajas_abre_o_menu_e_os_logos_tem_o_mesmo_quadro(capa, client):
+    import re
+    from pathlib import Path
+
+    casa = client.get("/").text
+    menu = re.search(r'aria-label="Editorias">(.*?)</nav>', casa, re.S)[1]
+    assert re.findall(r">([^<]+)</a>", menu)[:3] == ["Início", "Carajás", "Cidade"]
+    marca = Path(__file__).parent.parent / "redacao/static/redacao/marca"
+    for sufixo in ("", "-negativo"):
+        quadros = {
+            re.search(r'viewBox="([^"]+)"', (marca / f"abc-{nome}{sufixo}.svg").read_text(encoding="utf-8"))[1]
+            for nome in ("carajas", "metropolitana")
+        }
+        assert len(quadros) == 1

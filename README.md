@@ -35,7 +35,7 @@ Nenhuma matéria vai ao ar sem linha fina, texto e autor. Foto sem crédito não
 
 ## Edições regionais
 
-O site principal é o ABC Região Metropolitana. Carajás é uma área dentro dele, em `/carajas/`, com logo próprio e submenu por editoria. Ela se monta sozinha: toda matéria ligada a um dos 12 municípios da região de Carajás aparece lá, sem publicar duas vezes. O revisor só escolhe a manchete. Para abrir outra edição, crie uma página do tipo "edição regional" dentro da home, escolha a região e coloque os logos em `redacao/static/redacao/marca/`, com os nomes `abc-<endereço>.svg` e `abc-<endereço>-negativo.svg`.
+O site principal é o ABC Região Metropolitana. Carajás é uma área dentro dele, em `/carajas/`, com logo próprio e submenu por editoria. Ela se monta sozinha: toda matéria ligada a um dos 12 municípios da região de Carajás aparece lá, sem publicar duas vezes. O revisor só escolhe a manchete. Para abrir outra edição, crie uma página do tipo "edição regional" dentro da home, escolha a região e coloque os logos em `redacao/static/redacao/marca/`, com os nomes `abc-<endereço>.svg` e `abc-<endereço>-negativo.svg`. Mantenha o mesmo quadro e a mesma altura de letra dos logos atuais, para o cabeçalho não pular ao trocar de região.
 
 ## Visual
 
