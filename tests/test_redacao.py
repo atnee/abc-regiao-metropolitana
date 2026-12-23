@@ -15,7 +15,7 @@ from wagtail.test.utils.form_data import (
 
 from redacao.consultas import filtrar, mais_lidas, montar_capa, montar_secao
 from redacao.models import (
-    Anuncio, Autor, AutoriaMateria, Capa, Coluna, Editoria, Foto, LeituraHora, Lugar, Materia,
+    Anuncio, Autor, AutoriaMateria, Capa, Coluna, Edicao, Editoria, Foto, LeituraHora, Lugar, Materia,
     PedidoResposta,
 )
 from redacao.management.commands.demonstracao import MATERIAS
@@ -269,6 +269,34 @@ def test_social_fica_dentro_de_cultura(capa, autor, client):
     menu = client.get("/").context["menu"]
     assert cultura in menu and social not in menu and len(menu) == 6
     assert not Editoria.can_create_at(social)
+
+
+def test_carajas_reune_sozinha_as_materias_da_regiao(capa, autor, client):
+    carajas = Edicao.objects.get(slug="carajas")
+    def com_lugar(titulo, lugar, editoria="cidade", **extra):
+        m = nova(autor, titulo, pai=Editoria.objects.get(slug=editoria), **extra)
+        m.lugares.set([Lugar.objects.get(slug=lugar)])
+        m.save()
+        return m
+    maraba = com_lugar("De Marabá", "maraba")
+    regiao = com_lugar("Da região toda", "regiao-carajas", "economia")
+    com_lugar("De Belém", "belem")
+    com_lugar("Rascunho de Marabá", "maraba", publicar=False)
+    assert set(carajas.materias()) == {maraba, regiao}
+    r = client.get("/carajas/")
+    assert "De Marabá" in r.text and "De Belém" not in r.text and "Rascunho" not in r.text
+    assert "abc-carajas.svg" in r.text and "abc-metropolitana.svg" not in r.text
+    # O submenu só traz editorias que têm notícia na região.
+    assert [a["nome"] for a in carajas.abas] == ["Tudo", "Cidade", "Economia"]
+    so_economia = client.get("/carajas/economia/").text
+    assert "Da região toda" in so_economia and "De Marabá" not in so_economia
+    assert client.get("/carajas/esporte/").status_code == 404
+    assert "<title>Economia | ABC</title>" in client.get("/economia/").text
+    # A home mostra o logo principal e a faixa de Carajás; a matéria continua com um endereço só.
+    casa = client.get("/")
+    assert "abc-metropolitana.svg" in casa.text and "abc-carajas-negativo.svg" in casa.text
+    assert maraba.url == "/cidade/de-maraba/"
+    assert client.get("/api/v1/edicoes/").json()["resultados"][0]["lugar"] == "regiao-carajas"
 
 
 # API

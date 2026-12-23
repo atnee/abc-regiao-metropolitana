@@ -6,7 +6,7 @@ from django.contrib.auth.models import Group, User
 from django.utils import timezone
 from wagtail.models import Workflow
 
-from redacao.models import Anuncio, Autor, Editoria, LeituraHora, Materia, PedidoResposta
+from redacao.models import Anuncio, Autor, Capa, Editoria, LeituraHora, Materia, PedidoResposta
 from redacao.painel import SITUACOES, por_situacao
 from redacao.preparo import preparar
 
@@ -287,3 +287,33 @@ def test_equipe_e_so_do_administrador(capa, client, perfil):
     client.force_login(usuario(perfil))
     for rota in ("/painel/users/", "/painel/users/new/"):
         assert client.get(rota).status_code != 200
+
+
+def test_instalacao_com_o_nome_antigo_vira_abc_sem_perder_nada(capa, autor, client):
+    from wagtail.models import Site
+
+    from redacao.models import Edicao
+    from redacao.preparo import preparar
+
+    Edicao.objects.get(slug="carajas").delete()
+    capa = Capa.objects.get()
+    capa.title = capa.draft_title = "O Paraense"
+    capa.save()
+    Site.objects.update(site_name="O Paraense")
+    materias = Materia.objects.count()
+    preparar()
+    capa = Capa.objects.get()
+    assert (capa.title, capa.draft_title) == ("ABC", "ABC")
+    assert Site.objects.get().site_name == "ABC"
+    assert Edicao.objects.filter(slug="carajas", live=True).count() == 1
+    assert Materia.objects.count() == materias
+    # Uma edição retirada depois disso não volta a cada abertura.
+    Edicao.objects.all().delete()
+    preparar()
+    assert not Edicao.objects.exists()
+
+
+def test_revisor_troca_a_manchete_de_carajas_pelo_painel(capa):
+    from redacao.painel import manchetes
+
+    assert "Carajás" in [m["nome"] for m in manchetes()]

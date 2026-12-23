@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib.auth.models import Group, Permission
 from django.db import transaction
 from django.utils.text import slugify
@@ -10,7 +11,7 @@ from wagtail.models import (
     TaskState, Workflow, WorkflowPage, WorkflowTask,
 )
 
-from .models import AprovacaoRevisor, Capa, Editoria, Lugar
+from .models import AprovacaoRevisor, Capa, Edicao, Editoria, Lugar
 
 # Nomes, ordem e cores do projeto gráfico impresso.
 EDITORIAS = [
@@ -23,6 +24,9 @@ JORNALISTA, REVISOR, ADMINISTRADOR = "Jornalista", "Revisor", "Administrador"
 # Nomes usados até a versão 1: quem já tem o sistema instalado não perde a equipe.
 NOMES_ANTIGOS = {"Repórter": JORNALISTA, "Editor": REVISOR}
 REVISAO, APROVACAO = "revisão", "Aprovação do revisor"
+NOME_ANTIGO = "O Paraense"  # o jornal mudou de nome em dezembro de 2026
+# O site principal é o da Região Metropolitana; as edições regionais ficam dentro dele.
+EDICOES = [("Carajás", "regiao-carajas")]
 
 PAGINAS = {
     JORNALISTA: ["add_page"],
@@ -66,25 +70,42 @@ def _lugares():
             Lugar.objects.get_or_create(slug=slugify(nome), defaults={"nome": nome, "regiao": pai})
 
 
+def _edicoes(capa):
+    for nome, regiao in EDICOES:
+        capa.add_child(instance=Edicao(
+            title=nome, slug=slugify(nome), regiao=Lugar.objects.get(slug=regiao)
+        ))
+
+
 def _paginas():
     capa = Capa.objects.first()
     if not capa:
         raiz = Page.objects.get(depth=1)
-        capa = raiz.add_child(instance=Capa(title="O Paraense", slug="o-paraense"))
+        capa = raiz.add_child(instance=Capa(title=settings.NOME_DO_JORNAL, slug="capa"))
         site = Site.objects.filter(is_default_site=True).first() or Site(
             hostname="localhost", port=8000, is_default_site=True
         )
         antiga = site.root_page if site.root_page_id else None
-        site.root_page, site.site_name = capa, "O Paraense"
+        site.root_page, site.site_name = capa, settings.NOME_DO_JORNAL
         site.save()
         if antiga and antiga.pk != capa.pk and not antiga.get_children().exists():
             antiga.delete()  # página de boas-vindas do Wagtail
         for nome, cor in EDITORIAS:
             capa.add_child(instance=Editoria(title=nome, slug=slugify(nome), cor=cor))
+        _edicoes(capa)
         for dentro_de, nome, cor in SUBEDITORIAS:
             Editoria.objects.get(title=dentro_de).add_child(
                 instance=Editoria(title=nome, slug=slugify(nome), cor=cor)
             )
+    elif capa.title == NOME_ANTIGO:
+        # Instalação de antes da mudança de nome: troca uma vez só, sem mexer nas matérias.
+        capa = capa.get_latest_revision_as_object()
+        capa.title = settings.NOME_DO_JORNAL
+        capa.save_revision().publish()
+        Site.objects.filter(site_name=NOME_ANTIGO).update(site_name=settings.NOME_DO_JORNAL)
+        capa = Capa.objects.get(pk=capa.pk)
+        if not Edicao.objects.exists():
+            _edicoes(capa)
     return Capa.objects.get(pk=capa.pk)
 
 

@@ -9,7 +9,7 @@ from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
 from . import painel
-from .models import Anuncio, Autor, Capa, Coluna, Editoria, Lugar, Materia, PedidoResposta
+from .models import Anuncio, Autor, Capa, Coluna, Edicao, Editoria, Lugar, Materia, PedidoResposta
 from .preparo import ADMINISTRADOR, JORNALISTA
 
 
@@ -113,8 +113,8 @@ def relatorios_uteis(request, itens):
 
 @hooks.register("before_create_page")
 def so_revisor_cria_secao(request, pai, tipo):
-    """Jornalista escreve matérias, mas não cria editorias nem colunas."""
-    if tipo in (Editoria, Coluna) and not pai.permissions_for_user(request.user).can_publish_subpage():
+    """Jornalista escreve matérias, mas não cria editorias, colunas nem edições."""
+    if tipo in (Editoria, Coluna, Edicao) and not pai.permissions_for_user(request.user).can_publish_subpage():
         raise PermissionDenied
 
 
@@ -160,5 +160,5 @@ PASSOS = {"action-submit", "action-publish", "action-restart-workflow", "action-
 @hooks.register("after_edit_page")
 def volta_ao_inicio(request, pagina):
     """Depois de enviar ou publicar, a pessoa volta à própria página, não à lista técnica."""
-    if isinstance(pagina, (Materia, Capa, Editoria)) and PASSOS & set(request.POST) and not request.POST.get("next"):
+    if isinstance(pagina, (Materia, Capa, Editoria, Edicao)) and PASSOS & set(request.POST) and not request.POST.get("next"):
         return redirect("wagtailadmin_home")

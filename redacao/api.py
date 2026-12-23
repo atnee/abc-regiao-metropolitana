@@ -5,7 +5,7 @@ from django.urls import path
 from django.views.decorators.http import require_safe
 
 from .consultas import filtrar, mais_lidas, montar_capa, paginar
-from .models import Anuncio, Autor, Capa, Editoria, Lugar, Materia
+from .models import Anuncio, Autor, Capa, Edicao, Editoria, Lugar, Materia
 
 
 def _foto(request, foto, corte="fill-1200x675|format-webp"):
@@ -83,6 +83,11 @@ def listas(request, qual):
              "dentro_de": e.superior.slug if e.superior else None}
             for e in Editoria.objects.live().public().order_by("path")
         ],
+        # Matérias de uma edição: /materias/?lugar=<lugar>
+        "edicoes": lambda: [
+            {"nome": e.title, "slug": e.slug, "lugar": e.regiao.slug}
+            for e in Edicao.objects.live().public().select_related("regiao").order_by("path")
+        ],
         "lugares": lambda: [
             {"nome": l.nome, "slug": l.slug, "tipo": l.tipo,
              "regiao": l.regiao.slug if l.regiao else None}
@@ -109,6 +114,6 @@ urlpatterns = [
     path("materias/<int:pk>/", materia, name="api-materia"),
     *[
         path(f"{nome}/", listas, {"qual": nome}, name=f"api-{nome}")
-        for nome in ("editorias", "lugares", "autores", "mais-lidas", "anuncios")
+        for nome in ("editorias", "edicoes", "lugares", "autores", "mais-lidas", "anuncios")
     ],
 ]

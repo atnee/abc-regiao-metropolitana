@@ -12,7 +12,7 @@ from django.utils import timezone
 from wagtail.admin.ui.components import Component
 from wagtail.models import Page, TaskState, WorkflowState, get_default_page_content_type
 
-from .models import Anuncio, Capa, Coluna, Editoria, LeituraHora, Materia, PedidoResposta
+from .models import Anuncio, Capa, Coluna, Edicao, Editoria, LeituraHora, Materia, PedidoResposta
 from .preparo import ADMINISTRADOR, JORNALISTA, REVISOR
 
 SITUACOES = {
@@ -147,6 +147,7 @@ def fila_de_revisao(user, secoes):
 def manchetes():
     capa = Capa.objects.select_related("manchete").first()
     editorias = Editoria.objects.live().select_related("manchete").order_by("path")
+    edicoes = Edicao.objects.live().select_related("manchete").order_by("path")
     return [
         {
             "nome": "Página inicial" if p == capa else p.title,
@@ -154,7 +155,7 @@ def manchetes():
             "manchete": p.manchete if p.manchete and p.manchete.live else None,
             "editar": reverse("wagtailadmin_pages:edit", args=[p.pk]),
         }
-        for p in ([capa] if capa else []) + list(editorias)
+        for p in ([capa] if capa else []) + [*editorias, *edicoes]
     ]
 
 

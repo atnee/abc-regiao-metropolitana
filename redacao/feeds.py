@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.syndication.views import Feed
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
@@ -8,7 +9,7 @@ from .models import Editoria, Materia
 
 
 class Ultimas(Feed):
-    title = "O Paraense"
+    title = settings.NOME_DO_JORNAL
     link = "/"
     description = "Últimas notícias do Pará"
 
@@ -36,7 +37,7 @@ class PorEditoria(Ultimas):
         return get_object_or_404(Editoria.objects.live().public(), slug=slug)
 
     def title(self, obj):
-        return f"O Paraense: {obj.title}"
+        return f"{settings.NOME_DO_JORNAL}: {obj.title}"
 
     def link(self, obj):
         return obj.full_url
