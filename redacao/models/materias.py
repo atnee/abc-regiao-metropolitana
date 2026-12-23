@@ -4,13 +4,16 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 from django.utils.functional import cached_property
-from django.utils.html import format_html
+from django.utils.html import format_html, strip_tags
 from modelcluster.contrib.taggit import ClusterTaggableManager
 from modelcluster.fields import ParentalKey, ParentalManyToManyField
 from taggit.models import TaggedItemBase
 from wagtail import blocks
 from wagtail.admin.forms import WagtailAdminPageForm
-from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel, PageChooserPanel
+from wagtail.admin.panels import (
+    CommentPanel, FieldPanel, InlinePanel, MultiFieldPanel, ObjectList, PageChooserPanel,
+    PublishingPanel, TabbedInterface, TitleFieldPanel,
+)
 from wagtail.fields import StreamField
 from wagtail.images.blocks import ImageChooserBlock
 from wagtail.models import Orderable, Page, PageManager
@@ -168,6 +171,14 @@ class MateriaForm(WagtailAdminPageForm):
         if "slug" in self.fields:
             # Vazio, o Wagtail gera o endereço pelo título ao salvar.
             self.fields["slug"].required = False
+        # Matéria nova já abre com um parágrafo pronto para digitar.
+        if not self.is_bound and not self.instance.pk and "corpo" in self.fields:
+            bloco = self.instance.corpo.stream_block
+            self.initial["corpo"] = bloco.to_python([{"type": "texto", "value": ""}])
+        # E vem assinada por quem está escrevendo.
+        autor = getattr(self.for_user, "autor", None)
+        if autor and not self.instance.pk and "autorias" in self.formsets:
+            self.formsets["autorias"].initial_extra = [{"autor": autor.pk}]
 
     def clean(self):
         dados = super().clean()
@@ -210,25 +221,45 @@ class Materia(Page):
     subpage_types = []
     template = "redacao/materia.html"
 
-    content_panels = [
-        FieldPanel("chapeu"),
-        *Page.content_panels,
-        FieldPanel("trecho_colorido"),
-        FieldPanel("linha_fina"),
-        InlinePanel("autorias", label="Autor", heading="Autores", min_num=1),
-        FieldPanel("foto"),
-        FieldPanel("corpo"),
-        FieldPanel("lugares", widget=forms.SelectMultiple(attrs={"size": 8})),
-        FieldPanel("assuntos"),
-        MultiFieldPanel(
-            [
-                FieldPanel("patrocinado", permission=PERMISSAO_CONTEUDO_PAGO),
-                FieldPanel("anunciante", permission=PERMISSAO_CONTEUDO_PAGO),
-            ],
-            heading="Conteúdo pago",
-        ),
-        InlinePanel("erratas", label="Errata", heading="Erratas"),
-    ]
+    edit_handler = TabbedInterface(
+        [
+            ObjectList([
+                FieldPanel("chapeu"),
+                TitleFieldPanel(
+                    "title", placeholder="Título da matéria*",
+                    help_text="Como o leitor vai ver na capa e na página.",
+                ),
+                FieldPanel("linha_fina"),
+                FieldPanel("corpo"),
+            ], heading="Texto"),
+            ObjectList([FieldPanel("foto")], heading="Foto"),
+            ObjectList([
+                InlinePanel("autorias", label="Autor", heading="Quem assina", min_num=1),
+                FieldPanel("lugares", widget=forms.SelectMultiple(attrs={"size": 8})),
+                FieldPanel("assuntos"),
+                FieldPanel("trecho_colorido"),
+                MultiFieldPanel(
+                    [
+                        FieldPanel("patrocinado", permission=PERMISSAO_CONTEUDO_PAGO),
+                        FieldPanel("anunciante", permission=PERMISSAO_CONTEUDO_PAGO),
+                    ],
+                    heading="Conteúdo pago",
+                ),
+                InlinePanel("erratas", label="Errata", heading="Erratas"),
+                MultiFieldPanel(
+                    [
+                        FieldPanel("slug"),
+                        FieldPanel("seo_title"),
+                        FieldPanel("search_description"),
+                    ],
+                    heading="Endereço e Google", classname="collapsed",
+                ),
+                PublishingPanel(),
+                CommentPanel(),
+            ], heading="Detalhes"),
+        ],
+        base_form_class=MateriaForm,
+    )
     search_fields = Page.search_fields + [
         index.SearchField("chapeu"),
         index.SearchField("linha_fina", boost=2),
@@ -282,7 +313,7 @@ class Materia(Page):
         faltas = []
         if not self.linha_fina.strip():
             faltas.append("Falta a linha fina.")
-        if not len(self.corpo):
+        if not any(b.block_type != "texto" or strip_tags(b.value.source).strip() for b in self.corpo):
             faltas.append("Falta o texto da matéria.")
         if not self.autorias.all():
             faltas.append("Falta ao menos um autor.")

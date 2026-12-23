@@ -1,0 +1,227 @@
+msgid ""
+msgstr "Language: pt_BR\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "%(user_name)s saved a new version"
+msgstr "%(user_name)s salvou uma nova versão"
+
+msgid "A network error occurred"
+msgstr "Falha de conexão"
+
+msgid "A network error occurred."
+msgstr "Falha de conexão."
+
+msgid "A server error occurred."
+msgstr "Erro no servidor."
+
+msgid "Actions (footer)"
+msgstr "Ações"
+
+msgid "Add a concise description for search engines"
+msgstr "Escreva uma descrição curta para os buscadores"
+
+msgid "Add a user"
+msgstr "Adicionar pessoa"
+
+msgid "Add or show comments"
+msgstr "Comentar ou ver comentários"
+
+msgid "Add user"
+msgstr "Adicionar pessoa"
+
+msgid "Application"
+msgstr "Aplicativo"
+
+msgid "Approve"
+msgstr "Aprovar e publicar"
+
+msgid "Approve with comment"
+msgstr "Aprovar e publicar"
+
+msgid "Autosave in progress…"
+msgstr "Salvando…"
+
+msgid "Autosave is <span>paused</span>"
+msgstr "Salvamento automático <span>pausado</span>"
+
+msgid "Autosave is paused"
+msgstr "O salvamento automático está pausado"
+
+msgid "Can view"
+msgstr "Pode ver"
+
+msgid "Changes have been autosaved."
+msgstr "Mudanças salvas automaticamente."
+
+msgid "Compare"
+msgstr "Comparar"
+
+msgid "Complex"
+msgstr "Difícil"
+
+msgid "Currently idle"
+msgstr "Sem atividade agora"
+
+msgid "Expiry date/time must be in the future."
+msgstr "A data de saída precisa estar no futuro."
+
+msgid "Fair"
+msgstr "Razoável"
+
+msgid "Generate URL"
+msgstr "Gerar endereço"
+
+msgid "Go to the first error"
+msgstr "Ir ao primeiro erro"
+
+msgid "Good"
+msgstr "Boa"
+
+msgid "Grid layout"
+msgstr "Em grade"
+
+msgid "Layout"
+msgstr "Exibição"
+
+msgid "List layout"
+msgstr "Em lista"
+
+msgid "More contrast"
+msgstr "Mais contraste"
+
+msgid "Once scheduled:"
+msgstr "Depois de agendada:"
+
+msgid "Placeholder title"
+msgstr "Título provisório"
+
+msgid "Please provide an image description to comply with best practices for accessibility."
+msgstr "Descreva a foto para quem não pode vê-la."
+
+msgid "Proceeding will overwrite the changes made by %(user_name)s."
+msgstr "Continuar vai substituir as mudanças de %(user_name)s."
+
+msgid "Proceeding will overwrite the changes you made in that window."
+msgstr "Continuar vai substituir as mudanças feitas na outra janela."
+
+msgid "Readability"
+msgstr "Legibilidade"
+
+msgid "Request changes"
+msgstr "Devolver"
+
+msgid "Saved"
+msgstr "Salvo"
+
+msgid "Saving will overwrite a newer version."
+msgstr "Salvar vai substituir uma versão mais nova."
+
+msgid "Schedule to publish"
+msgstr "Agendar publicação"
+
+msgid "Show keyboard shortcuts"
+msgstr "Mostrar atalhos do teclado"
+
+msgid "Text editing"
+msgstr "Edição de texto"
+
+msgid "The filter options you have selected are not valid."
+msgstr "Os filtros escolhidos não são válidos."
+
+msgid "The page could not be created due to validation errors."
+msgstr "A matéria não foi salva. Corrija os campos marcados."
+
+msgid "The page could not be saved as it is locked."
+msgstr "Não foi possível salvar: a página está bloqueada."
+
+msgid "The page could not be saved due to validation errors."
+msgstr "As mudanças não foram salvas. Corrija os campos marcados."
+
+msgid "The slug '%(page_slug)s' is already in use at the selected parent page. Make sure the slug is unique and try again."
+msgstr "O endereço “%(page_slug)s” já está em uso na editoria escolhida. Troque-o e tente de novo."
+
+msgid "The slug '%(page_slug)s' is already in use within the parent page."
+msgstr "O endereço “%(page_slug)s” já está em uso nesta editoria."
+
+msgid "There are validation errors, click save to highlight them."
+msgstr "Há campos com erro. Clique em salvar para destacá-los."
+
+msgid "This %(model_name)s hasn't been submitted for moderation yet"
+msgstr "Ainda não foi enviada para revisão"
+
+msgid "This %(model_name)s is currently at <strong>%(task)s</strong> in <strong>%(workflow)s</strong>."
+msgstr "Está em <strong>%(workflow)s</strong>, na etapa <strong>%(task)s</strong>."
+
+msgid "This %(model_name)s was marked as needing changes at <strong>%(task)s</strong> in <strong>%(workflow)s</strong>."
+msgstr "Foi devolvida para correção em <strong>%(workflow)s</strong>."
+
+msgid "This page is currently at <strong>%(task)s</strong> in <strong>%(workflow)s</strong>."
+msgstr "Esta matéria está em <strong>%(workflow)s</strong>, na etapa <strong>%(task)s</strong>."
+
+msgid "This page was marked as needing changes at <strong>%(task)s</strong> in <strong>%(workflow)s</strong>."
+msgstr "Esta matéria foi devolvida para correção em <strong>%(workflow)s</strong>."
+
+msgid "This publishing schedule will only take effect after you select the \"Schedule to publish\" option"
+msgstr "O agendamento só vale depois que você escolher “Agendar publicação”"
+
+msgid "To be created by %(user)s"
+msgstr "Será criada por %(user)s"
+
+msgid "Toggle breadcrumbs"
+msgstr "Mostrar caminho"
+
+msgid "Toggle minimap"
+msgstr "Mostrar índice da página"
+
+msgid "Upload successful. However, your new image seems to be a duplicate of an existing image. You may delete it if it wasn't required."
+msgstr "Foto enviada, mas parece repetida. Se não precisar dela, pode excluí-la."
+
+msgid "Usage count"
+msgstr "Usos"
+
+msgid "Usage count: (high to low)"
+msgstr "Usos: do maior para o menor"
+
+msgid "Usage count: (low to high)"
+msgstr "Usos: do menor para o maior"
+
+msgid "User '%(object)s' created."
+msgstr "%(object)s entrou na equipe."
+
+msgid "User '%(object)s' updated."
+msgstr "Cadastro de %(object)s atualizado."
+
+msgid "Users"
+msgstr "Equipe"
+
+msgid "View latest version"
+msgstr "Ver a versão mais recente"
+
+msgid "You do not have permission to access the admin."
+msgstr "Você não tem acesso ao painel."
+
+msgid "You have unsaved changes in another window"
+msgstr "Você tem mudanças não salvas em outra janela"
+
+msgid "You saved a new version in another window"
+msgstr "Você salvou uma nova versão em outra janela"
+
+msgid "account"
+msgstr "conta"
+
+msgid "any"
+msgstr "qualquer"
+
+msgid "contrast"
+msgstr "contraste"
+
+msgid "item"
+msgstr "item"
+
+msgid "items"
+msgstr "itens"
+
+msgid "Password"
+msgstr "Senha"
+
+msgid "%(label)s and Publish"
+msgstr "%(label)s"

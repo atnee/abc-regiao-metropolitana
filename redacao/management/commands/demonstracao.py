@@ -15,12 +15,13 @@ from PIL import Image, ImageDraw
 
 from redacao.models import (
     Anuncio, Autor, AutoriaMateria, ChamadaCapa, Coluna, Editoria, Errata, Foto, LeituraHora, Lugar, Materia,
+    PedidoResposta,
 )
-from redacao.preparo import ADMINISTRADOR, EDITOR, REPORTER, preparar
+from redacao.preparo import ADMINISTRADOR, JORNALISTA, REVISOR, preparar
 
 SENHA = "demo-paraense-2026"
-USUARIOS = [("reporter", "Repórter", REPORTER), ("editor", "Editor", EDITOR),
-            ("admin", "Administrador", ADMINISTRADOR)]
+USUARIOS = [("jornalista", "Ana", "Exemplo", JORNALISTA), ("revisor", "João", "Modelo", REVISOR),
+            ("admin", "Carla", "Fictícia", ADMINISTRADOR)]
 
 # título, trecho colorido, linha fina, editoria, chapéu, lugares, assuntos, ilustração
 MATERIAS = [
@@ -126,31 +127,36 @@ class Command(BaseCommand):
 
     def _criar(self):
         capa = preparar()
-        for login, nome, grupo in USUARIOS:
+        for login, nome, sobrenome, grupo in USUARIOS:
             u, novo = get_user_model().objects.get_or_create(
-                username=login, defaults={"first_name": nome, "email": f"{login}@exemplo.invalid"}
+                username=login, defaults={
+                    "first_name": nome, "last_name": sobrenome, "email": f"{login}@exemplo.invalid",
+                }
             )
             if novo:
                 u.set_password(SENHA)
                 u.save()
             u.groups.add(Group.objects.get(name=grupo))
-        reporter = get_user_model().objects.get(username="reporter")
+        contas = {u.username: u for u in get_user_model().objects.all()}
+        reporter, revisor = contas["jornalista"], contas["revisor"]
         autores = [
-            Autor.objects.create(nome=n, slug=slugify(n), cargo=c, biografia="Pessoa fictícia da demonstração.")
-            for n, c in (("Ana Exemplo", "Repórter"), ("João Modelo", "Repórter"), ("Rita Amostra", "Colunista"))
+            Autor.objects.create(nome=n, slug=slugify(n), cargo=c, biografia="Pessoa fictícia da demonstração.",
+                                 usuario=u)
+            for n, c, u in (("Ana Exemplo", "Repórter", reporter), ("João Modelo", "Repórter", revisor),
+                            ("Rita Amostra", "Colunista", None))
         ]
         agora = timezone.now()
 
         def publicar(pai, titulo, linha, chapeu, i, lugares=(), assuntos=(), foto="", **extra):
             m = Materia(
                 title=titulo, slug=slugify(titulo)[:80], linha_fina=linha, chapeu=chapeu, live=False,
-                owner=reporter, foto=_foto(titulo, foto) if foto else None,
+                owner=revisor if i % 2 else reporter, foto=_foto(titulo, foto) if foto else None,
                 corpo=[
                     ("texto", "<p>Este texto é fictício e existe apenas para demonstrar o sistema do O Paraense. Nenhum fato, pessoa ou órgão citado é real.</p><p>Na versão final, a equipe escreve aqui pelo painel, com intertítulos, links, listas, fotos e citações.</p>"),
                     ("olho", "Uma frase forte, na cor da editoria, puxa o leitor para dentro do texto."),
                     ("texto", "<p>O olho, o intertítulo, a foto e a citação são peças que o repórter encaixa entre os parágrafos, na ordem que quiser.</p>"),
                     ("subtitulo", "Como a matéria é montada"),
-                    ("texto", "<p>O repórter preenche título, linha fina, autor, foto e lugares. O editor revisa e publica na hora ou agenda.</p>"),
+                    ("texto", "<p>O repórter preenche título, linha fina, autor, foto e lugares. O revisor corrige e publica na hora ou agenda.</p>"),
                     ("citacao", {"frase": "Esta é uma citação de exemplo.", "autor": "Personagem fictício"}),
                 ], **extra,
             )
@@ -205,14 +211,34 @@ class Command(BaseCommand):
             imagem=_imagem("Anúncio de exemplo", "#444444", (800, 600)), fim=agora + timedelta(days=365),
         )
 
-        # Uma matéria esperando o editor, para demonstrar a aprovação.
-        titulo = "Matéria de exemplo aguardando revisão do editor"
-        pendente = Materia(
-            title=titulo, slug=slugify(titulo), linha_fina="Entre como editor para aprovar ou devolver",
-            chapeu="Revisão", live=False, owner=reporter, 
-            corpo=[("texto", "<p>Texto fictício enviado pelo repórter.</p>")],
+        # Uma matéria em cada situação, para as páginas do painel não abrirem vazias.
+        def comecar(titulo, linha, secao):
+            m = Materia(
+                title=titulo, slug=slugify(titulo), linha_fina=linha, live=False, owner=reporter,
+                corpo=[("texto", "<p>Texto fictício escrito para a demonstração.</p>")],
+            )
+            m.autorias = [AutoriaMateria(autor=autores[0])]
+            Editoria.objects.get(slug=secao).add_child(instance=m)
+            m.save_revision(user=reporter)
+            return m
+
+        comecar("Rascunho de exemplo sobre a feira do bairro", "Ainda falta ouvir os feirantes", "cidade")
+        pendente = comecar(
+            "Matéria de exemplo aguardando revisão", "Entre como revisor para aprovar ou devolver", "cultura"
         )
-        pendente.autorias = [AutoriaMateria(autor=autores[0])]
-        Editoria.objects.get(slug="cultura").add_child(instance=pendente)
-        pendente.save_revision(user=reporter)
         pendente.get_workflow().start(pendente, reporter)
+        devolvida = comecar("Matéria de exemplo devolvida pelo revisor", "Veja o comentário e corrija", "economia")
+        estado = devolvida.get_workflow().start(devolvida, reporter)
+        estado.current_task_state.reject(
+            user=revisor, comment="Falta a fonte do preço no segundo parágrafo."
+        )
+        agendada = comecar("Matéria de exemplo agendada para amanhã", "Sai sozinha no horário marcado", "esporte")
+        agendada.go_live_at = (timezone.localtime() + timedelta(days=1)).replace(
+            hour=6, minute=0, second=0, microsecond=0
+        )
+        agendada.save_revision(user=revisor).publish(user=revisor)
+        PedidoResposta.objects.create(
+            solicitante="Associação de exemplo", contato="contato@exemplo.invalid",
+            materia=criadas[0], pedido="Pedido fictício: solicita espaço para apresentar sua versão.",
+            recebido_em=agora - timedelta(days=1),
+        )

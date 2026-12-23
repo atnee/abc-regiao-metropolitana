@@ -1,4 +1,5 @@
 """Cadastros de apoio: fotos, autores e lugares."""
+from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
 from wagtail.admin.panels import FieldPanel
@@ -73,7 +74,15 @@ class Autor(index.Indexed, ComEndereco):
         "redacao.Foto", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
 
-    panels = [FieldPanel(c) for c in ("nome", "slug", "cargo", "biografia", "email", "foto")]
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="autor", verbose_name="conta no painel",
+        help_text="As matérias que esta pessoa começar já saem assinadas por este autor.",
+    )
+
+    panels = [
+        FieldPanel(c) for c in ("nome", "slug", "cargo", "biografia", "email", "foto", "usuario")
+    ]
     search_fields = [index.SearchField("nome"), index.AutocompleteField("nome")]
 
     class Meta:

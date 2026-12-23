@@ -28,12 +28,12 @@ if DEBUG:
         CSRF_TRUSTED_ORIGINS.append("https://*.app.github.dev")
 
 INSTALLED_APPS = [
-    "redacao",
+    "redacao.apps.RedacaoConfig",
     "wagtail.contrib.redirects",
     "wagtail.contrib.sitemaps",
     "wagtail.embeds",
     "wagtail.sites",
-    "wagtail.users",
+    "redacao.apps.EquipeConfig",
     "wagtail.snippets",
     "wagtail.documents",
     "wagtail.images",
@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
+    "django.contrib.humanize",
     "django.contrib.staticfiles",
     "django.contrib.sitemaps",
 ]
@@ -130,6 +131,7 @@ else:
 WAGTAIL_GRAVATAR_PROVIDER_URL = None  # não envia e-mails da equipe a terceiros
 WAGTAIL_ALLOW_UNICODE_SLUGS = False  # endereços sem acento
 WAGTAIL_SITE_NAME = "O Paraense"
+WAGTAILADMIN_USER_LOGIN_FORM = "redacao.entrada.Entrada"
 WAGTAILADMIN_BASE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
 WAGTAILIMAGES_IMAGE_MODEL = "redacao.Foto"
 WAGTAILIMAGES_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif"]

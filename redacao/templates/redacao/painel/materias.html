@@ -1,0 +1,13 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Matérias{% endblock %}
+{% block content %}<div class="op">
+  <header class="op-topo"><h1>{% if so_minhas %}Minhas matérias{% else %}Matérias{% endif %}</h1><a class="button op-escrever" href="{% url 'painel_escrever' %}">Escrever matéria</a></header>
+  <nav class="op-abas" aria-label="Situação">{% for chave, nome in situacoes.items %}<a href="?situacao={{ chave }}{% if revisa and so_minhas %}&amp;minhas=1{% endif %}"{% if chave == situacao %} aria-current="page"{% endif %}>{{ nome }}</a>{% endfor %}</nav>
+  <form class="op-busca" role="search"><input type="hidden" name="situacao" value="{{ situacao }}">
+    <label class="w-sr-only" for="op-busca">Buscar pelo título</label><input id="op-busca" type="search" name="busca" value="{{ busca }}" placeholder="Buscar pelo título">
+    {% if revisa %}<label class="op-minhas"><input type="checkbox" name="minhas" value="1"{% if so_minhas %} checked{% endif %}> Só as minhas</label>{% endif %}
+    <button class="button button-secondary">Buscar</button></form>
+  <section class="op-bloco">{% if itens %}<ul class="op-lista">{% for i in itens %}{% include "redacao/painel/linha.html" with chave=situacao mostrar_dono=revisa %}{% endfor %}</ul>
+    {% else %}<p class="op-vazio">{% if busca %}Nenhuma matéria com “{{ busca }}” aqui.{% else %}Nenhuma matéria nesta situação.{% endif %}</p>{% endif %}</section>
+  {% if pagina.has_other_pages %}<nav class="op-paginas" aria-label="Páginas">{% if pagina.has_previous %}<a href="?situacao={{ situacao }}&amp;busca={{ busca|urlencode }}{% if so_minhas %}&amp;minhas=1{% endif %}&amp;pagina={{ pagina.previous_page_number }}">Anteriores</a>{% endif %}<span>Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>{% if pagina.has_next %}<a href="?situacao={{ situacao }}&amp;busca={{ busca|urlencode }}{% if so_minhas %}&amp;minhas=1{% endif %}&amp;pagina={{ pagina.next_page_number }}">Próximas</a>{% endif %}</nav>{% endif %}
+</div>{% endblock %}

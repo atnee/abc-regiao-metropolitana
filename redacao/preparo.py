@@ -19,17 +19,20 @@ EDITORIAS = [
 ]
 # Páginas que vivem dentro de uma editoria.
 SUBEDITORIAS = [("Cultura", "Social", "laranja")]
-REPORTER, EDITOR, ADMINISTRADOR = "Repórter", "Editor", "Administrador"
+JORNALISTA, REVISOR, ADMINISTRADOR = "Jornalista", "Revisor", "Administrador"
+# Nomes usados até a versão 1: quem já tem o sistema instalado não perde a equipe.
+NOMES_ANTIGOS = {"Repórter": JORNALISTA, "Editor": REVISOR}
+REVISAO, APROVACAO = "revisão", "Aprovação do revisor"
 
 PAGINAS = {
-    REPORTER: ["add_page"],
-    EDITOR: ["add_page", "change_page", "publish_page", "lock_page", "unlock_page"],
+    JORNALISTA: ["add_page"],
+    REVISOR: ["add_page", "change_page", "publish_page", "lock_page", "unlock_page"],
 }
-PAGINAS[ADMINISTRADOR] = PAGINAS[EDITOR] + ["bulk_delete_page"]
+PAGINAS[ADMINISTRADOR] = PAGINAS[REVISOR] + ["bulk_delete_page"]
 # O Wagtail confere as permissões de foto pelo modelo original dele, "image".
 FOTOS = {
-    REPORTER: ["add_image", "choose_image"],
-    EDITOR: ["add_image", "choose_image", "change_image"],
+    JORNALISTA: ["add_image", "choose_image"],
+    REVISOR: ["add_image", "choose_image", "change_image"],
     ADMINISTRADOR: ["add_image", "choose_image", "change_image", "delete_image"],
 }
 
@@ -38,11 +41,11 @@ def _todas(modelo, app="redacao"):
     return [f"{app}.{acao}_{modelo}" for acao in ("add", "change", "delete", "view")]
 
 
-GERAIS = {REPORTER: ["wagtailadmin.access_admin"]}
-GERAIS[EDITOR] = GERAIS[REPORTER] + [
+GERAIS = {JORNALISTA: ["wagtailadmin.access_admin"]}
+GERAIS[REVISOR] = GERAIS[JORNALISTA] + [
     "redacao.marcar_conteudo_pago", *_todas("autor"), *_todas("lugar"), *_todas("pedidoresposta"),
 ]
-GERAIS[ADMINISTRADOR] = GERAIS[EDITOR] + [
+GERAIS[ADMINISTRADOR] = GERAIS[REVISOR] + [
     *_todas("anuncio"), *_todas("user", "auth"), *_todas("redirect", "wagtailredirects"),
 ]
 
@@ -86,9 +89,12 @@ def _paginas():
 
 
 def _perfis(capa):
+    for antigo, novo in NOMES_ANTIGOS.items():
+        if not Group.objects.filter(name=novo).exists():
+            Group.objects.filter(name=antigo).update(name=novo)
     acervo = Collection.get_first_root_node()
     grupos = {}
-    for nome in (REPORTER, EDITOR, ADMINISTRADOR):
+    for nome in (JORNALISTA, REVISOR, ADMINISTRADOR):
         grupo, _ = Group.objects.get_or_create(name=nome)
         grupo.permissions.add(*[_permissao(p) for p in GERAIS[nome]])
         for codigo in PAGINAS[nome]:
@@ -106,10 +112,12 @@ def _perfis(capa):
 
 
 def _revisao(capa, grupos):
-    fluxo, criado = Workflow.objects.get_or_create(name="Revisão do editor")
+    Workflow.objects.filter(name="Revisão do editor").update(name=REVISAO)
+    GroupApprovalTask.objects.filter(name="Aprovação do editor").update(name=APROVACAO)
+    fluxo, criado = Workflow.objects.get_or_create(name=REVISAO)
     if criado:
-        etapa = GroupApprovalTask.objects.create(name="Aprovação do editor")
-        etapa.groups.set([grupos[EDITOR], grupos[ADMINISTRADOR]])
+        etapa = GroupApprovalTask.objects.create(name=APROVACAO)
+        etapa.groups.set([grupos[REVISOR], grupos[ADMINISTRADOR]])
         WorkflowTask.objects.create(workflow=fluxo, task=etapa, sort_order=0)
         WorkflowPage.objects.update_or_create(page=capa, defaults={"workflow": fluxo})
         # O fluxo de fábrica fica ligado à raiz e não deve concorrer com o nosso.

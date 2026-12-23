@@ -1,0 +1,11 @@
+{% load i18n wagtailadmin_tags %}
+{# Salvar, o passo seguinte e Devolver ficam à vista; o resto, em "Mais ações". #}
+<div class="op-botoes">
+  {{ default_menu_item }}
+  {% for item in rendered_menu_items %}{% if forloop.first or 'data-workflow-action-name="reject"' in item %}{{ item }}{% endif %}{% endfor %}
+  {% fragment as resto %}{% for item in rendered_menu_items %}{% if not forloop.first and 'data-workflow-action-name="reject"' not in item %}{{ item }}{% endif %}{% endfor %}{% endfragment %}
+  {% if resto.strip %}
+    {% trans 'More actions' as rotulo %}
+    {% dropdown theme="dropup" toggle_icon="arrow-up" toggle_aria_label=rotulo keep_mounted=True %}{{ resto }}{% enddropdown %}
+  {% endif %}
+</div>

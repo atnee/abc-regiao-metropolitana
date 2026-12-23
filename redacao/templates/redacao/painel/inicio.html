@@ -1,0 +1,73 @@
+{% load wagtailadmin_tags humanize wagtailcore_tags %}
+<div class="op">
+  <header class="op-topo">
+    <div><p class="op-perfil">{{ perfil }}</p><h1>Olá, {{ user.first_name|default:user.username }}</h1></div>
+    <a class="button op-escrever" href="{% url 'painel_escrever' %}">{% icon name="edit" %}Escrever matéria</a>
+  </header>
+
+  {% if numeros %}<ul class="op-numeros">{% for nome, valor, chave in numeros %}
+    <li>{% if chave %}<a href="{% url 'painel_materias' %}?situacao={{ chave }}"><b>{{ valor|intcomma }}</b>{{ nome }}</a>{% else %}<div><b>{{ valor|intcomma }}</b>{{ nome }}</div>{% endif %}</li>
+  {% endfor %}</ul>{% endif %}
+
+  {% if not revisa %}
+    {% for b in blocos %}
+      {% if b.chave == "devolvidas" %}{% if b.total %}{% include "redacao/painel/bloco.html" %}{% endif %}
+      {% elif b.chave == "rascunhos" %}{% include "redacao/painel/bloco.html" with vazio="Nenhum rascunho. Use Escrever matéria para começar." %}
+      {% elif b.chave == "revisao" %}{% include "redacao/painel/bloco.html" with vazio="Nada esperando o revisor." %}
+      {% elif b.chave == "agendadas" %}{% if b.total %}{% include "redacao/painel/bloco.html" %}{% endif %}
+      {% else %}{% include "redacao/painel/bloco.html" with vazio="Suas matérias aparecem aqui quando forem ao ar." %}{% endif %}
+    {% endfor %}
+  {% else %}
+  <div class="op-colunas">
+    <div>
+      <section class="op-bloco{% if fila %} op-alerta{% endif %}" aria-labelledby="b-fila">
+        <header><h2 id="b-fila">Esperando revisão <span class="op-conta">{{ fila|length }}</span></h2></header>
+        {% if fila %}<ul class="op-lista">{% for f in fila %}
+          <li class="op-linha cor-{{ f.secao.cor|default:'preto' }}">
+            <div class="op-texto">
+              {% if f.secao %}<p class="op-secao">{{ f.secao.title }}</p>{% endif %}
+              <h3><a href="{{ f.editar }}">{{ f.titulo }}</a></h3>
+              <p class="op-fina">{{ f.linha_fina }}</p>
+              <p class="op-dados">{% if f.enviada_por %}{{ f.enviada_por.get_full_name|default:f.enviada_por.username }}, {% endif %}há {{ f.desde|timesince }}{% if f.no_ar %}. Alteração de matéria que já está no ar{% endif %}</p>
+              {% if f.pendencias %}<p class="op-recado">Antes de aprovar: {{ f.pendencias|join:" " }}</p>{% endif %}
+            </div>
+            <div class="op-acoes">
+              <a class="button button-secondary" href="{{ f.ler }}" target="_blank" rel="noreferrer">Ler</a>
+              <button type="button" class="button button-secondary" data-workflow-action-url="{{ f.devolver }}" data-launch-modal>Devolver</button>
+              {% if not f.pendencias %}<button type="button" class="button" data-workflow-action-url="{{ f.aprovar }}" data-launch-modal>Aprovar</button>{% endif %}
+            </div>
+          </li>{% endfor %}</ul>
+        {% else %}<p class="op-vazio">Nenhuma matéria esperando. Tudo em dia.</p>{% endif %}
+      </section>
+      {% for b in blocos %}{% include "redacao/painel/bloco.html" with vazio="Nenhuma matéria agendada." mostrar_dono=True %}{% endfor %}
+      {% if meus.total %}{% include "redacao/painel/bloco.html" with b=meus minhas=True %}{% endif %}
+      {% if equipe %}<section class="op-bloco" aria-labelledby="b-equipe">
+        <header><h2 id="b-equipe">Equipe <span class="op-conta">{{ equipe|length }}</span></h2><a href="{% url 'wagtailusers_users:add' %}">Adicionar pessoa</a></header>
+        <ul class="op-lista">{% for e in equipe %}<li class="op-linha"><div class="op-texto"><h3><a href="{% url 'wagtailusers_users:edit' e.pessoa.pk %}">{{ e.pessoa.get_full_name|default:e.pessoa.username }}</a></h3>
+          <p class="op-dados">{{ e.perfil }}, {% if e.pessoa.last_login %}último acesso em {{ e.pessoa.last_login|date:"d/m, H\hi" }}{% else %}ainda não entrou{% endif %}</p></div></li>{% endfor %}</ul>
+      </section>{% endif %}
+    </div>
+    <div>
+      <section class="op-bloco" aria-labelledby="b-manchetes">
+        <header><h2 id="b-manchetes">Manchetes</h2></header>
+        <ul class="op-lista">{% for x in manchetes %}<li class="op-linha cor-{{ x.cor }}"><div class="op-texto"><p class="op-secao">{{ x.nome }}</p>
+          <p>{% if x.manchete %}{{ x.manchete.title }}{% else %}<span class="op-dados">Automática: a notícia mais recente</span>{% endif %}</p></div>
+          <div class="op-acoes"><a href="{{ x.editar }}" aria-label="Trocar a manchete: {{ x.nome }}">Trocar</a></div></li>{% endfor %}</ul>
+      </section>
+      {% if numeros %}
+      <section class="op-bloco" aria-labelledby="b-lidas"><header><h2 id="b-lidas">Mais lidas hoje</h2></header>
+        {% if mais_lidas %}<ol class="op-lista">{% for m in mais_lidas %}<li class="op-linha"><div class="op-texto"><p><a href="{% pageurl m %}" target="_blank" rel="noreferrer">{{ m.title }}</a></p></div><div class="op-acoes"><b>{{ m.total_leituras|intcomma }}</b></div></li>{% endfor %}</ol>
+        {% else %}<p class="op-vazio">Nenhuma leitura registrada hoje.</p>{% endif %}</section>
+      <section class="op-bloco{% if pedidos %} op-alerta{% endif %}" aria-labelledby="b-pedidos">
+        <header><h2 id="b-pedidos">Pedidos de resposta <span class="op-conta">{{ pedidos|length }}</span></h2></header>
+        {% if pedidos %}<ul class="op-lista">{% for p in pedidos %}<li class="op-linha"><div class="op-texto"><h3><a href="{% url 'wagtailsnippets_redacao_pedidoresposta:edit' p.pk %}">{{ p.solicitante }}</a></h3><p class="op-dados">{{ p.get_situacao_display }}, recebido há {{ p.recebido_em|timesince }}</p></div></li>{% endfor %}</ul>
+        {% else %}<p class="op-vazio">Nenhum pedido em aberto.</p>{% endif %}</section>
+      <section class="op-bloco" aria-labelledby="b-anuncios"><header><h2 id="b-anuncios">Anúncios que vencem em 7 dias</h2></header>
+        {% if anuncios %}<ul class="op-lista">{% for a in anuncios %}<li class="op-linha"><div class="op-texto"><h3><a href="{% url 'wagtailsnippets_redacao_anuncio:edit' a.pk %}">{{ a.anunciante }}</a></h3><p class="op-dados">{{ a.get_espaco_display }}, sai do ar em {{ a.fim|date:"d/m, H\hi" }}</p></div></li>{% endfor %}</ul>
+        {% else %}<p class="op-vazio">Nenhum vence nesta semana. No ar agora: {{ anuncios_no_ar }}.</p>{% endif %}</section>
+      {% endif %}
+    </div>
+  </div>
+  <script src="{% versioned_static 'wagtailadmin/js/workflow-action.js' %}" data-activate="dashboard"></script>
+  {% endif %}
+</div>

@@ -71,7 +71,7 @@ def test_preparo_cria_tudo_e_nao_duplica(capa):
     assert Editoria.objects.count() == 7
     assert Lugar.objects.filter(regiao=None).count() == 12
     assert Lugar.objects.exclude(regiao=None).count() == 144
-    assert set(Group.objects.values_list("name", flat=True)) == {"Repórter", "Editor", "Administrador"}
+    assert set(Group.objects.values_list("name", flat=True)) == {"Jornalista", "Revisor", "Administrador"}
 
 
 def test_enderecos_sem_acento_e_sem_repeticao(capa, autor):
@@ -125,13 +125,13 @@ def test_trecho_colorido_escapa_e_ignora_trecho_errado(capa, autor):
 def test_reporter_nao_publica_e_editor_publica(capa, autor):
     m = nova(autor, publicar=False)
     with pytest.raises(PublishPagePermissionError):
-        m.get_latest_revision().publish(user=usuario("Repórter"))
-    m.get_latest_revision().publish(user=usuario("Editor"))
+        m.get_latest_revision().publish(user=usuario("Jornalista"))
+    m.get_latest_revision().publish(user=usuario("Revisor"))
     assert Materia.objects.get(pk=m.pk).live
 
 
 def test_reporter_so_edita_o_que_e_seu(capa, autor):
-    reporter = usuario("Repórter")
+    reporter = usuario("Jornalista")
     alheia = nova(autor, publicar=False)
     assert not alheia.permissions_for_user(reporter).can_edit()
     alheia.owner = reporter
@@ -140,7 +140,7 @@ def test_reporter_so_edita_o_que_e_seu(capa, autor):
 
 
 def test_telas_do_reporter(capa, autor, client):
-    client.force_login(usuario("Repórter"))
+    client.force_login(usuario("Jornalista"))
     para = Editoria.objects.get(slug="cidade")
     assert client.get("/painel/").status_code == 200
     tela = client.get(f"/painel/pages/add/redacao/materia/{para.pk}/")
@@ -151,7 +151,7 @@ def test_telas_do_reporter(capa, autor, client):
 
 def test_telas_do_editor_e_do_administrador(capa, client):
     para = Editoria.objects.get(slug="cidade")
-    client.force_login(usuario("Editor"))
+    client.force_login(usuario("Revisor"))
     assert 'name="patrocinado"' in client.get(f"/painel/pages/add/redacao/materia/{para.pk}/").text
     assert client.get(f"/painel/pages/add/redacao/editoria/{capa.pk}/").status_code == 200
     assert client.get("/painel/snippets/redacao/pedidoresposta/").status_code == 200
@@ -161,7 +161,7 @@ def test_telas_do_editor_e_do_administrador(capa, client):
     assert client.get("/painel/users/").status_code == 200
 
 
-@pytest.mark.parametrize("perfil", ["Repórter", "Editor", "Administrador"])
+@pytest.mark.parametrize("perfil", ["Jornalista", "Revisor", "Administrador"])
 def test_envio_de_foto_exige_credito(capa, client, perfil):
     client.force_login(usuario(perfil))
     b = BytesIO()
@@ -176,7 +176,7 @@ def test_envio_de_foto_exige_credito(capa, client, perfil):
 
 
 def test_formulario_valida_e_gera_endereco(capa, autor, client):
-    client.force_login(usuario("Editor"))
+    client.force_login(usuario("Revisor"))
     rota = f"/painel/pages/add/redacao/materia/{Editoria.objects.get(slug='cidade').pk}/"
     dados = nested_form_data({
         "title": "Repórter no rio", "trecho_colorido": "", "slug": "", "linha_fina": "Linha", "chapeu": "",
@@ -199,9 +199,9 @@ def test_formulario_valida_e_gera_endereco(capa, autor, client):
 
 def test_revisao_aprovada_publica(capa, autor):
     m = nova(autor, publicar=False)
-    estado = m.get_workflow().start(m, usuario("Repórter"))
+    estado = m.get_workflow().start(m, usuario("Jornalista"))
     assert not Materia.objects.get(pk=m.pk).live
-    editor = usuario("Editor")
+    editor = usuario("Revisor")
     estado.current_task_state.approve(user=editor)
     assert Materia.objects.get(pk=m.pk).live
 
@@ -357,8 +357,8 @@ def test_rss_e_mapas(capa, autor, client):
 
 
 def test_cinco_senhas_erradas_bloqueiam(capa, client):
-    usuario("Editor")
-    dados = {"username": "Editor", "password": "errada"}
+    usuario("Revisor")
+    dados = {"username": "Revisor", "password": "errada"}
     for _ in range(5):
         r = client.post("/painel/login/", dados)
     assert r.status_code == 429
@@ -370,7 +370,7 @@ def test_demonstracao_completa(client, settings):
     call_command("demonstracao", stdout=StringIO())
     call_command("demonstracao", stdout=StringIO())
     assert Materia.objects.live().count() == len(MATERIAS) + 2
-    assert Materia.objects.filter(live=False).count() == 1
+    assert Materia.objects.filter(live=False).count() == 4
     assert client.get("/").status_code == 200
     for m in Materia.objects.live():
         assert client.get(m.url).status_code == 200

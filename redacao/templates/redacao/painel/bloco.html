@@ -1,0 +1,5 @@
+<section class="op-bloco{% if b.chave == 'devolvidas' and b.total %} op-alerta{% endif %}" aria-labelledby="b-{{ b.chave }}">
+  <header><h2 id="b-{{ b.chave }}">{{ b.nome }} <span class="op-conta">{{ b.total }}</span></h2>{% if b.total > b.itens|length %}<a href="{% url 'painel_materias' %}?situacao={{ b.chave }}{% if minhas %}&amp;minhas=1{% endif %}">Ver todas</a>{% endif %}</header>
+  {% if b.itens %}<ul class="op-lista">{% for i in b.itens %}{% include "redacao/painel/linha.html" with chave=b.chave %}{% endfor %}</ul>
+  {% else %}<p class="op-vazio">{{ vazio }}</p>{% endif %}
+</section>
