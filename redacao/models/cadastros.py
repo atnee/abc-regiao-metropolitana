@@ -28,6 +28,12 @@ class Foto(AbstractImage):
         verbose_name_plural = "fotos"
 
     @property
+    def assinatura(self):
+        """'Foto: Fulana', ou o próprio crédito quando já diz que é arte."""
+        proprio = self.credito.lower().startswith(("ilustração", "arte", "infográfico"))
+        return self.credito if proprio else f"Foto: {self.credito}"
+
+    @property
     def tem_credito(self):
         return bool(self.credito.strip())
 

@@ -23,11 +23,10 @@ class Capa(Page):
         verbose_name = "capa"
 
     def get_context(self, request, *args, **kwargs):
-        from ..consultas import mais_lidas, montar_capa
+        from ..consultas import montar_capa
 
         contexto = super().get_context(request, *args, **kwargs)
         contexto["capa"] = montar_capa(self)
-        contexto["mais_lidas"] = mais_lidas()
         return contexto
 
 

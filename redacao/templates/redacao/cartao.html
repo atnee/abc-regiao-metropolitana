@@ -1,8 +1,8 @@
 {% load wagtailcore_tags wagtailimages_tags %}<article class="cartao cor-{{ m.secao.cor }} {{ estilo }}">
-{% if m.foto and not sem_foto %}<a class="foto" href="{% pageurl m %}" tabindex="-1" aria-hidden="true">{% srcset_image m.foto fill-{480x320,960x640} sizes="(min-width:900px) 40vw, 100vw" alt="" loading="lazy" %}</a>{% endif %}
+{% if m.foto %}<a class="foto" href="{% pageurl m %}" tabindex="-1" aria-hidden="true">{% srcset_image m.foto fill-{480x320,1200x800} sizes="(min-width:760px) 20rem, 8rem" alt="" loading="lazy" %}</a>{% endif %}
 <div>
-{% if m.selo %}<p class="chapeu"><span class="selo">{{ m.selo }}</span></p>{% elif m.chapeu %}<p class="chapeu">{{ m.chapeu }}</p>{% endif %}
+{% if editoria %}<p class="chapeu"><a href="{% pageurl editoria %}">{{ editoria.title }}</a></p>{% elif m.selo %}<p class="chapeu"><span class="selo">{{ m.selo }}</span></p>{% elif m.chapeu %}<p class="chapeu">{{ m.chapeu }}</p>{% endif %}
 <h3><a href="{% pageurl m %}">{{ m.titulo_marcado }}</a></h3>
-{% if not curto or estilo == "linha" and not m.foto %}<p class="apoio">{{ m.linha_fina }}</p>{% endif %}
+{% if not curto %}<p class="apoio">{{ m.linha_fina }}</p>{% endif %}
 </div>
 </article>

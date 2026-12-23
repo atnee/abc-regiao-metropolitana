@@ -1,40 +1,17 @@
-{% extends "redacao/base.html" %}{% load static wagtailcore_tags wagtailimages_tags %}
+{% extends "redacao/base.html" %}{% load wagtailcore_tags %}
 {% block titulo %}Notícias do Pará{% endblock %}
-{% block barra %}na-capa{% endblock %}
 {% block conteudo %}
-<h1 class="oculto">O Paraense: notícias do Pará</h1>
-<section class="capa largura" aria-label="Manchete">
-  <div class="capa-texto">
-    <p class="data">Belém, <strong>{% now "l" %}</strong>, {% now "j \d\e F \d\e Y" %}</p>
-    <img class="capa-marca" src="{% static 'redacao/marca/logo-grande-belem.svg' %}" alt="" width="620" height="332">
-    {% with m=capa.manchete %}{% if m %}
-    <h2><a href="{% pageurl m %}">{{ m.titulo_marcado }}</a></h2>
-    {% if m.selo %}<p class="chapeu"><span class="selo">{{ m.selo }}</span></p>{% endif %}
-    <p class="apoio">{{ m.linha_fina }}</p>
-    {% else %}<p class="apoio">Nenhuma matéria publicada ainda.</p>{% endif %}{% endwith %}
-  </div>
-  {% with m=capa.manchete %}{% if m.foto %}<figure><a href="{% pageurl m %}" tabindex="-1" aria-hidden="true">{% image m.foto fill-1100x1200 alt="" fetchpriority="high" %}</a><figcaption>Foto: {{ m.foto.credito }}</figcaption></figure>{% endif %}{% endwith %}
-</section>
-{% if capa.chamadas %}<section class="chamadas largura" aria-label="Destaques">{% for m in capa.chamadas %}{% include "redacao/cartao.html" with sem_foto=1 estilo="chamada" %}{% endfor %}</section>{% endif %}
-{% if capa.ultimas %}<section class="ultimas" aria-labelledby="t-ultimas"><div class="largura">
-  <h2 id="t-ultimas">Últimas</h2>
-  <ol>{% for m in capa.ultimas %}<li class="cor-{{ m.secao.cor }}"><time datetime="{{ m.first_published_at|date:'c' }}">{{ m.first_published_at|date:"H\hi" }}</time><a href="{% pageurl m %}">{{ m.title }}</a></li>{% endfor %}</ol>
-</div></section>{% endif %}
-{% for b in capa.blocos %}
-<section class="bloco cor-{{ b.editoria.cor }}{% if not b.materias.0.foto %} so-texto{% endif %}" aria-labelledby="t-{{ b.editoria.slug }}">
-  <h2 class="faixa" id="t-{{ b.editoria.slug }}"><a class="largura" href="{% pageurl b.editoria %}">{{ b.editoria.title }}</a></h2>
-  <div class="largura pecas n{{ b.materias|length }}">
-    {% include "redacao/cartao.html" with m=b.materias.0 estilo="principal" %}
-    {% if b.materias|length > 1 %}<div class="demais">{% for m in b.materias|slice:"1:" %}{% include "redacao/cartao.html" with curto=1 estilo="linha" %}{% endfor %}</div>{% endif %}
-  </div>
-</section>
-{% if forloop.counter == 2 and mais_lidas %}<section class="lidas largura" aria-labelledby="t-lidas"><h2 id="t-lidas">Mais lidas</h2><ol>{% for m in mais_lidas %}<li><a href="{% pageurl m %}">{{ m.title }}</a></li>{% endfor %}</ol></section>{% endif %}
-{% if forloop.counter == 4 %}<div class="largura">{% include "redacao/anuncio.html" with a=anuncios.lateral %}</div>{% endif %}
-{% endfor %}
+<div class="largura">
+  <h1 class="oculto">O Paraense: notícias do Pará</h1>
+  {% if capa.manchete %}{% include "redacao/abertura.html" with m=capa.manchete chamadas=capa.chamadas %}{% else %}<p class="apoio">Nenhuma matéria publicada ainda.</p>{% endif %}
+  {% if capa.ultimas %}<section class="ultimas" aria-labelledby="t-ultimas">
+    <h2 id="t-ultimas">Últimas</h2>
+    <ol>{% for m in capa.ultimas %}<li><time datetime="{{ m.first_published_at|date:'c' }}">{{ m.first_published_at|date:"H\hi" }}</time><a href="{% pageurl m %}">{{ m.title }}</a></li>{% endfor %}</ol>
+  </section>{% endif %}
+  {% if capa.blocos %}<section class="editorias" aria-labelledby="t-editorias">
+    <h2 class="oculto" id="t-editorias">Uma notícia de cada editoria</h2>
+    {% for b in capa.blocos %}{% include "redacao/cartao.html" with m=b.materias.0 editoria=b.editoria curto=1 %}{% endfor %}
+    {% include "redacao/anuncio.html" with a=anuncios.lateral %}
+  </section>{% endif %}
+</div>
 {% endblock %}
-{% block script %}<script>
-// Na capa, o logo da barra só aparece depois que o logo grande sai da tela.
-new IntersectionObserver(function (e) {
-  document.querySelector(".barra").classList.toggle("na-capa", e[0].isIntersecting);
-}, {rootMargin: "-56px 0px 0px"}).observe(document.querySelector(".capa-marca"));
-</script>{% endblock %}

@@ -22,36 +22,52 @@ SENHA = "demo-paraense-2026"
 USUARIOS = [("reporter", "Repórter", REPORTER), ("editor", "Editor", EDITOR),
             ("admin", "Administrador", ADMINISTRADOR)]
 
-# título, trecho colorido, linha fina, editoria, chapéu, lugares, assuntos, foto do modelo
+# título, trecho colorido, linha fina, editoria, chapéu, lugares, assuntos, ilustração
 MATERIAS = [
     ("Brigada de exemplo controla fogo em mata no interior", "", "Equipe fictícia trabalhou por dois dias em área de vegetação seca; texto criado para esta demonstração", "cidade", "Meio ambiente", ["itaituba"], ["queimadas"], "brigada"),
     ("Movimento cresce em terminal na véspera do feriado", "", "Passageiros imaginários enfrentaram filas curtas durante a manhã", "cidade", "Transporte", ["belem"], ["transporte"], "terminal"),
     ("Posto fictício amplia horário de atendimento", "", "Moradores de exemplo poderão resolver documentos até as 20h", "cidade", "Serviço", ["ananindeua"], ["serviços"], "atendimento"),
     ("Travessia de exemplo para o Marajó ganha novo horário", "", "Matéria ligada a dois lugares ao mesmo tempo", "cidade", "Transporte", ["belem", "soure"], ["transporte"], ""),
     ("Ocorrência fictícia mostra como fica o assunto polícia", "", "O tema entra em Cidade, sem dominar a capa", "cidade", "Segurança", ["maraba"], ["polícia"], ""),
-    ("Câmara imaginária aprova biblioteca aberta aos domingos", "", "Proposta inventada passou com folga e serve para mostrar a editoria de Política", "politica", "Legislativo", ["belem"], ["câmara"], ""),
-    ("Prefeitura de exemplo abre consulta sobre praças", "", "Moradores fictícios poderiam opinar por 30 dias", "politica", "Participação", ["castanhal"], ["cidades"], ""),
+    ("Câmara imaginária aprova biblioteca aberta aos domingos", "", "Proposta inventada passou com folga e serve para mostrar a editoria de Política", "politica", "Legislativo", ["belem"], ["câmara"], "biblioteca"),
     ("Conselho fictício escolhe nova diretoria", "", "Mandato imaginário dura dois anos", "politica", "Eleição", ["santarem"], ["eleição"], ""),
+    ("Prefeitura de exemplo abre consulta sobre praças", "", "Moradores fictícios poderiam opinar por 30 dias", "politica", "Participação", ["castanhal"], ["cidades"], "praca"),
     ("Frete mais caro chega ao preço das compras", "", "Transportadoras de exemplo calculam o impacto do combustível na entrega", "economia", "Combustíveis", ["barcarena"], ["preços"], "frete"),
     ("Bebidas ficam mais caras no fim do ano", "", "Levantamento fictício compara cinco mercados da cidade", "economia", "Consumo", ["belem"], ["preços"], "bebidas"),
     ("Indústria imaginária de alimentos abre novas vagas", "", "Seleção de exemplo não aceita inscrições reais", "economia", "Emprego", ["castanhal"], ["emprego"], "frango"),
     ("Cooperativa fictícia de açaí testa nova embalagem", "", "Produto inventado seria vendido em três cidades", "economia", "Negócios", ["cameta"], ["açaí"], ""),
-    ("Países imaginários retomam acordo de comércio", "", "Encontro inventado ilustra a editoria Internacional", "internacional", "Diplomacia", [], ["comércio"], ""),
+    ("Países imaginários retomam acordo de comércio", "", "Encontro inventado ilustra a editoria Internacional", "internacional", "Diplomacia", [], ["comércio"], "globo"),
+    ("Observatório de exemplo registra chuva de meteoros", "", "Imagens inventadas seriam divulgadas na sexta-feira", "internacional", "Ciência", [], ["ciência"], "meteoros"),
     ("Cidade fictícia proíbe carros no centro por um mês", "", "Teste de exemplo mede ruído e qualidade do ar", "internacional", "Mobilidade", [], ["mobilidade"], ""),
-    ("Observatório de exemplo registra chuva de meteoros", "", "Imagens inventadas seriam divulgadas na sexta-feira", "internacional", "Ciência", [], ["ciência"], ""),
     ("Torcida de exemplo faz a festa na volta ao estádio", "faz a festa", "Partida fictícia reuniu famílias desde o começo da tarde", "esporte", "Futebol", ["belem"], ["futebol"], "torcida"),
-    ("Torneio imaginário de canoagem tem recorde de inscritos", "recorde de inscritos", "Disputa inventada teria 80 atletas", "esporte", "Canoagem", ["barcarena"], ["canoagem"], ""),
+    ("Torneio imaginário de canoagem tem recorde de inscritos", "recorde de inscritos", "Disputa inventada teria 80 atletas", "esporte", "Canoagem", ["barcarena"], ["canoagem"], "canoa"),
     ("Corrida fictícia muda de percurso", "muda de percurso", "Largada de exemplo passa para as 6h", "esporte", "Atletismo", ["ananindeua"], ["corrida"], ""),
     ("Balé de exemplo lota o teatro na noite de estreia", "lota o teatro", "Temporada fictícia teria seis apresentações", "cultura", "Dança", ["belem"], ["dança"], "bale"),
-    ("Mostra imaginária de carimbó ocupa praça em Marapanim", "ocupa praça", "Programação inventada tem oficinas e rodas abertas", "cultura", "Música", ["marapanim"], ["carimbó"], ""),
-    ("Cineclube fictício exibe curtas em Bragança", "exibe curtas", "Sessões de exemplo seriam gratuitas", "cultura", "Cinema", ["braganca"], ["cinema"], ""),
+    ("Mostra imaginária de carimbó ocupa praça em Marapanim", "ocupa praça", "Programação inventada tem oficinas e rodas abertas", "cultura", "Música", ["marapanim"], ["carimbó"], "tambor"),
+    ("Cineclube fictício exibe curtas em Bragança", "exibe curtas", "Sessões de exemplo seriam gratuitas", "cultura", "Cinema", ["braganca"], ["cinema"], "cinema"),
     ("Leitores recebem brindes de promoção fictícia", "", "Entrega de exemplo mostra a página Social", "social", "Promoção", ["belem"], ["leitores"], "brindes"),
-    ("Associação imaginária comemora vinte anos", "", "Festa inventada reuniria antigos moradores", "social", "Aniversário", ["breves"], ["comunidade"], ""),
+    ("Associação imaginária comemora vinte anos", "", "Festa inventada reuniria antigos moradores", "social", "Aniversário", ["breves"], ["comunidade"], "bolo"),
+    ("Feira livre de exemplo muda de endereço", "", "Bancas fictícias voltam a funcionar no sábado", "cidade", "Comércio", ["maraba"], ["comércio"], ""),
+    ("Obra imaginária muda o trânsito em três avenidas", "", "Desvio de exemplo vale por quinze dias", "cidade", "Trânsito", ["belem"], ["trânsito"], ""),
+    ("Audiência fictícia discute transporte escolar", "", "Reunião de exemplo é aberta a pais e professores", "politica", "Educação", ["breves"], ["educação"], ""),
+    ("Projeto imaginário cria cadastro de artesãos", "", "Texto inventado segue para votação", "politica", "Legislativo", ["belem"], ["cultura"], ""),
+    ("Comissão de exemplo ouve moradores sobre iluminação", "", "Relatório fictício sai em fevereiro", "politica", "Participação", ["ananindeua"], ["cidades"], ""),
+    ("Feira fictícia de negócios abre inscrições", "", "Evento de exemplo não recebe inscrições reais", "economia", "Eventos", ["santarem"], ["negócios"], ""),
+    ("Ilha imaginária testa barcos elétricos", "", "Projeto inventado atende duas comunidades", "internacional", "Energia", [], ["energia"], ""),
+    ("Museu de exemplo devolve peças a país vizinho", "", "Acervo fictício tem quarenta objetos", "internacional", "Cultura", [], ["museus"], ""),
+    ("Universidade fictícia abre curso gratuito de idiomas", "", "Aulas de exemplo seriam pela internet", "internacional", "Educação", [], ["educação"], ""),
+    ("Equipe imaginária de vôlei vence de virada", "de virada", "Jogo fictício teve cinco sets", "esporte", "Vôlei", ["castanhal"], ["vôlei"], ""),
+    ("Escolinha de exemplo abre vagas para meninas", "abre vagas", "Treinos fictícios seriam às terças", "esporte", "Base", ["maraba"], ["futebol"], ""),
+    ("Festival fictício anuncia atrações do verão", "atrações do verão", "Lista de exemplo tem doze nomes inventados", "cultura", "Festival", ["salinopolis"], ["música"], ""),
+    ("Livro imaginário reúne lendas dos rios", "lendas dos rios", "Obra de exemplo tem vinte histórias", "cultura", "Literatura", ["belem"], ["livros"], ""),
+    ("Campanha de exemplo arrecada brinquedos", "", "Pontos fictícios de coleta funcionam até sexta", "social", "Solidariedade", ["ananindeua"], ["comunidade"], ""),
+    ("Coral imaginário canta em praça no domingo", "", "Apresentação inventada começa às 18h", "social", "Encontro", ["braganca"], ["música"], ""),
 ]
-# Ponto que o corte da foto deve preservar: centro e tamanho.
+# Se esta pasta existir, a demonstração usa as fotos dela no lugar das ilustrações.
+FOTOS = Path(settings.BASE_DIR) / "fotos_demo"
+# Ponto que o corte deve preservar: centro x, centro y, largura, altura.
 FOCOS = {"brigada": (930, 400, 420, 700), "bale": (240, 200, 300, 300)}
-FOTOS_DO_MODELO = Path(settings.BASE_DIR) / "fotos_demo"
-CORES = ["#1f5f5b", "#8a3b2a", "#2c4a7c", "#6b5a1e", "#5a2f5e", "#2f6b3a"]
+ILUSTRACOES = Path(__file__).resolve().parents[2] / "dados" / "ilustracoes"
 
 
 def _imagem(titulo, cor, tamanho=(1600, 900)):
@@ -74,18 +90,24 @@ def _imagem(titulo, cor, tamanho=(1600, 900)):
     )
 
 
-def _foto(titulo, nome, cor):
-    """Foto do modelo impresso, se a pasta existir neste computador; senão, ilustração."""
-    caminho = FOTOS_DO_MODELO / f"{nome}.jpg"
+def _foto(titulo, nome):
+    caminho = FOTOS / f"{nome}.jpg"
     if not caminho.exists():
-        return _imagem(titulo, cor)
+        return _ilustracao(titulo, nome)
+    campos = ("focal_point_x", "focal_point_y", "focal_point_width", "focal_point_height")
     with caminho.open("rb") as arquivo:
         return Foto.objects.create(
-            title=titulo, file=ImageFile(arquivo, name=caminho.name),
-            credito="Reprodução do modelo impresso", description=f"Foto ilustrativa: {titulo}",
-            **dict(zip(("focal_point_x", "focal_point_y", "focal_point_width", "focal_point_height"),
-                       FOCOS.get(nome, ()))),
-            legenda="Imagem do modelo impresso, usada só na demonstração.",
+            title=titulo, file=ImageFile(arquivo, name=caminho.name), credito="O Liberal",
+            legenda="Imagem ilustrativa, sem relação com a notícia fictícia.",
+            description="Foto ilustrativa", **dict(zip(campos, FOCOS.get(nome, ()))),
+        )
+
+
+def _ilustracao(titulo, nome):
+    with (ILUSTRACOES / f"{nome}.jpg").open("rb") as arquivo:
+        return Foto.objects.create(
+            title=titulo, file=ImageFile(arquivo, name=f"{nome}.jpg"),
+            credito="Ilustração/O Paraense", description=f"Ilustração: {titulo}",
         )
 
 
@@ -122,7 +144,7 @@ class Command(BaseCommand):
         def publicar(pai, titulo, linha, chapeu, i, lugares=(), assuntos=(), foto="", **extra):
             m = Materia(
                 title=titulo, slug=slugify(titulo)[:80], linha_fina=linha, chapeu=chapeu, live=False,
-                owner=reporter, foto=_foto(titulo, foto, CORES[i % len(CORES)]) if foto else None,
+                owner=reporter, foto=_foto(titulo, foto) if foto else None,
                 corpo=[
                     ("texto", "<p>Este texto é fictício e existe apenas para demonstrar o sistema do O Paraense. Nenhum fato, pessoa ou órgão citado é real.</p><p>Na versão final, a equipe escreve aqui pelo painel, com intertítulos, links, listas, fotos e citações.</p>"),
                     ("olho", "Uma frase forte, na cor da editoria, puxa o leitor para dentro do texto."),
@@ -138,13 +160,20 @@ class Command(BaseCommand):
             m.assuntos.add(*assuntos)
             m.save()
             m.save_revision(user=reporter).publish()
-            quando = agora - timedelta(minutes=50 * i + 12)
+            quando = agora - timedelta(minutes=21 * i + 12)
             Materia.objects.filter(pk=m.pk).update(first_published_at=quando, last_published_at=quando)
             return Materia.objects.get(pk=m.pk)
 
+        # Intercala as editorias, para as últimas notícias terem assuntos variados.
+        vez = {}
+        ordem = []
+        for linha in MATERIAS:
+            vez[linha[3]] = vez.get(linha[3], 0) + 1
+            ordem.append((vez[linha[3]], linha))
+        ordem.sort(key=lambda par: par[0])
         criadas = [
             publicar(Editoria.objects.get(slug=ed), t, l, ch, i, lug, ass, foto, trecho_colorido=cor)
-            for i, (t, cor, l, ed, ch, lug, ass, foto) in enumerate(MATERIAS)
+            for i, (t, cor, l, ed, ch, lug, ass, foto) in enumerate(linha for _, linha in ordem)
         ]
         coluna = capa.add_child(instance=Coluna(
             title="Coluna da Rita", slug="coluna-da-rita", colunista=autores[2],
@@ -155,20 +184,21 @@ class Command(BaseCommand):
                  "O selo com o nome do anunciante aparece sozinho", "", 30, patrocinado=True,
                  anunciante="Loja de Exemplo")
 
-        corrigida = criadas[3]
+        por_foto = {linha[7]: m for (_, linha), m in zip(ordem, criadas) if linha[7]}
+        corrigida = next(m for m in criadas if "Marajó" in m.title)
         corrigida.erratas.add(Errata(
             estava_errado="A primeira versão dizia que a travessia sairia às 7h.",
             correcao="O horário de exemplo correto é 8h.",
         ))
         corrigida.save_revision(user=reporter).publish()
 
-        capa.manchete = criadas[0]
-        capa.chamadas = [ChamadaCapa(materia=criadas[n]) for n in (5, 1, 8)]
+        capa.manchete = por_foto["brigada"]
+        capa.chamadas = [ChamadaCapa(materia=por_foto[n]) for n in ("torcida", "biblioteca", "frete")]
         capa.save_revision().publish()
 
-        for i, m in enumerate(criadas[i] for i in (9, 15, 0, 18, 2)):
+        for i, m in enumerate(sorted(criadas, key=lambda m: m.title[::-1])):
             LeituraHora.objects.create(
-                materia=m, hora=agora.replace(minute=0, second=0, microsecond=0), total=60 - 9 * i
+                materia=m, hora=agora.replace(minute=0, second=0, microsecond=0), total=300 - 6 * i
             )
         Anuncio.objects.create(
             anunciante="Loja de Exemplo", espaco=Anuncio.Espaco.LATERAL, link="https://example.com",

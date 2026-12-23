@@ -1,0 +1,10 @@
+{% load wagtailcore_tags wagtailimages_tags %}{# Manchete com foto grande e, ao lado, os destaques. Usada na home e nas editorias. #}
+<section class="abertura cor-{{ m.secao.cor }}{% if not m.foto %} sem-foto{% endif %}" aria-label="Manchete">
+  <article class="manchete">
+    {% if m.foto %}<a class="foto" href="{% pageurl m %}" tabindex="-1" aria-hidden="true">{% srcset_image m.foto fill-{480x320,1200x800} sizes="(min-width:900px) 60vw, 100vw" alt="" fetchpriority="high" %}</a>{% endif %}
+    {% if m.selo %}<p class="chapeu"><span class="selo">{{ m.selo }}</span></p>{% elif m.chapeu %}<p class="chapeu">{{ m.chapeu }}</p>{% endif %}
+    <h2><a href="{% pageurl m %}">{{ m.titulo_marcado }}</a></h2>
+    <p class="apoio">{{ m.linha_fina }}</p>
+  </article>
+  {% if chamadas %}<div class="destaques">{% for m in chamadas %}{% include "redacao/cartao.html" with estilo="linha" %}{% endfor %}</div>{% endif %}
+</section>

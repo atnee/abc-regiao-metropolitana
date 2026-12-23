@@ -1,6 +1,8 @@
 # O Paraense
 
-Sistema por trás do portal de notícias O Paraense: banco de dados, painel da redação, capa, busca e API. Feito em Python com Wagtail 7.4 e Django 5.2. O visual traduz para a web o projeto gráfico do jornal impresso.
+Sistema por trás do portal de notícias O Paraense: banco de dados, painel da redação, capa, busca e API. Feito em Python com Wagtail 7.4 e Django 5.2. A home é curta, e cada editoria tem a própria página inicial. Logo, fontes e cores vêm do jornal impresso.
+
+**[Ver a prévia navegável](https://atnee.github.io/o-paraense/)**: capa, editorias, matérias e busca, com notícias fictícias. O painel da redação só funciona rodando o sistema, como abaixo.
 
 ## Ver funcionando
 
@@ -21,7 +23,7 @@ Para recomeçar do zero, apague `db.sqlite3` e a pasta `media`.
 1. Entre como `reporter`, abra Páginas, O Paraense, Cidade e crie uma matéria. Tente enviar sem autor: o sistema recusa.
 2. Complete a matéria e escolha "Enviar para Revisão do editor".
 3. Em outra janela anônima, entre como `editor`. A matéria aparece em "Aguardando sua revisão". Escolha "Aprovar e publicar".
-4. Ainda como `editor`, edite a página O Paraense, troque a manchete e publique. Abra o site.
+4. Ainda como `editor`, edite a página O Paraense, troque a manchete e publique. Abra o site. O mesmo vale para a manchete de cada editoria.
 5. Abra a matéria da Loja de Exemplo para ver o selo de conteúdo pago, que ninguém consegue retirar pelo texto.
 
 ## Regras que o sistema garante
@@ -32,7 +34,7 @@ Nenhuma matéria vai ao ar sem linha fina, texto e autor. Foto sem crédito não
 
 Tudo fica em `redacao/static/redacao/site.css` e em `redacao/templates/redacao/`. O logo saiu em vetor do PDF do jornal. As fontes são as mesmas do impresso: Rubik nos títulos, Aleo no texto e Oswald nas faixas; as três têm licença aberta e acompanham o projeto. A cor de cada editoria se escolhe no painel, ao editar a editoria. Na matéria, "Trecho colorido" pinta parte do título, e o bloco "Olho" cria a caixa colorida de destaque.
 
-As fotos do modelo impresso ficam na pasta `fotos_demo/`, que não vai para o GitHub porque os direitos são de terceiros. Sem essa pasta, a demonstração usa ilustrações.
+As fotos da prévia são de O Liberal, usadas com licença e apenas como ilustração. Elas não fazem parte do código e não podem ser reutilizadas. Quem roda o sistema por aqui vê ilustrações próprias do projeto, que ficam em `redacao/dados/ilustracoes/`.
 
 ## API
 
@@ -48,6 +50,10 @@ pytest
 ```
 
 As regras de capa, filtros e leitura ficam em `redacao/consultas.py`; perfis, editorias e fluxo de revisão, em `redacao/preparo.py`; os cadastros, em `redacao/models/`.
+
+## Atualizar a prévia
+
+Com a demonstração aberta em outra janela, rode `python ferramentas/gerar_previa.py`. As páginas saem na pasta `docs/`, que o GitHub Pages publica.
 
 ## Antes de publicar na internet
 

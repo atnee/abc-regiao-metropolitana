@@ -13,11 +13,12 @@ from wagtail.test.utils.form_data import (
     inline_formset, nested_form_data, rich_text, streamfield,
 )
 
-from redacao.consultas import filtrar, mais_lidas, montar_capa
+from redacao.consultas import filtrar, mais_lidas, montar_capa, montar_secao
 from redacao.models import (
     Anuncio, Autor, AutoriaMateria, Capa, Coluna, Editoria, Foto, LeituraHora, Lugar, Materia,
     PedidoResposta,
 )
+from redacao.management.commands.demonstracao import MATERIAS
 from redacao.preparo import preparar
 
 pytestmark = pytest.mark.django_db
@@ -231,7 +232,7 @@ def test_capa_vazia_se_preenche_sem_repetir(capa, autor, client):
     assert d["manchete"] == ms[5]
     assert d["chamadas"] == [ms[4], ms[3], ms[2]]
     bloco = [m.title for m in d["blocos"][0]["materias"]]
-    assert bloco == ["N1", "N0", "Pago"]
+    assert bloco == ["N1"]
 
 
 def test_escolha_do_editor_vale_e_materia_fora_do_ar_e_substituida(capa, autor):
@@ -240,6 +241,20 @@ def test_escolha_do_editor_vale_e_materia_fora_do_ar_e_substituida(capa, autor):
     assert montar_capa(capa)["manchete"] == antiga
     antiga.unpublish()
     assert montar_capa(capa)["manchete"] == nova_
+
+
+def test_editoria_abre_com_a_escolha_do_editor_e_nunca_com_anuncio(capa, autor, client):
+    cidade = Editoria.objects.get(slug="cidade")
+    antiga = nova(autor, "Antiga")
+    outra = nova(autor, "De fora", pai=Editoria.objects.get(slug="esporte"))
+    recente = nova(autor, "Recente")
+    nova(autor, "Pago", patrocinado=True, anunciante="Loja")
+    assert montar_secao(cidade)["manchete"] == recente
+    cidade.manchete = antiga
+    assert montar_secao(cidade) == {"manchete": antiga, "chamadas": [recente]}
+    cidade.manchete = outra  # matéria de outra editoria não vale
+    assert montar_secao(cidade)["manchete"] == recente
+    assert client.get(cidade.url).status_code == 200
 
 
 # API
@@ -340,7 +355,7 @@ def test_demonstracao_completa(client, settings):
     settings.DEBUG = True
     call_command("demonstracao", stdout=StringIO())
     call_command("demonstracao", stdout=StringIO())
-    assert Materia.objects.live().count() == 25
+    assert Materia.objects.live().count() == len(MATERIAS) + 2
     assert Materia.objects.filter(live=False).count() == 1
     assert client.get("/").status_code == 200
     for m in Materia.objects.live():

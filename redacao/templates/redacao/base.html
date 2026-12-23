@@ -12,19 +12,20 @@
 </head>
 <body class="cor-{% block cor %}vermelho{% endblock %}">
 <a class="pular" href="#conteudo">Ir para o conteúdo</a>
-{% if demonstracao %}<p class="aviso">Demonstração: notícias fictícias.</p>{% endif %}
-<header class="barra {% block barra %}{% endblock %}">
-  <div class="largura">
-    <a class="marca" href="/"><img src="{% static 'redacao/marca/logo.svg' %}" alt="O Paraense, página inicial" width="93" height="50"></a>
-    <nav aria-label="Editorias">{% for e in menu %}<a class="cor-{{ e.cor }}" href="{% pageurl e %}"{% if e.pk == page.pk or e.pk == secao_atual %} aria-current="page"{% endif %}>{{ e.title }}</a>{% endfor %}</nav>
-    <a class="lupa" href="{% url 'busca' %}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m15.5 15.5 6 6" stroke="currentColor" stroke-width="3"/></svg><span class="oculto">Buscar</span></a>
+{% if demonstracao %}<p class="aviso">Demonstração: notícias fictícias e imagens ilustrativas.</p>{% endif %}
+<header class="cabeca">
+  <div class="largura identidade">
+    <a class="marca" href="/"><img src="{% static 'redacao/marca/logo-grande-belem.svg' %}" alt="O Paraense, página inicial" width="149" height="80"></a>
+    <p class="data">Belém, {% filter lower %}{% now "l, j \d\e F \d\e Y" %}{% endfilter %}</p>
+    <a class="lupa" href="{% url 'busca' %}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m15.5 15.5 6 6" stroke="currentColor" stroke-width="3"/></svg><span>Buscar</span></a>
   </div>
 </header>
+<div class="menu"><nav class="largura" aria-label="Editorias"><a href="/"{% if page.depth == 2 %} aria-current="page"{% endif %}>Início</a>{% for e in menu %}<a href="{% pageurl e %}"{% if e.pk == page.pk or e.pk == page.secao.pk %} aria-current="page"{% endif %}>{{ e.title }}</a>{% endfor %}</nav></div>
 {% include "redacao/anuncio.html" with a=anuncios.topo %}
 <main id="conteudo">{% block conteudo %}{% endblock %}</main>
 <footer class="rodape">
   <div class="largura">
-    <img src="{% static 'redacao/marca/logo-grande-belem.svg' %}" alt="O Paraense, Grande Belém" width="186" height="100" loading="lazy">
+    <img src="{% static 'redacao/marca/logo-grande-belem.svg' %}" alt="O Paraense, Grande Belém" width="130" height="70" loading="lazy">
     <nav aria-label="Rodapé">{% for e in menu %}<a href="{% pageurl e %}">{{ e.title }}</a>{% endfor %}</nav>
     <p><a href="{% url 'rss' %}">RSS</a> <a href="/painel/">Painel da redação</a></p>
   </div>

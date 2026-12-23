@@ -10,7 +10,7 @@ from .models import Editoria, LeituraHora, Materia
 
 POR_PAGINA = 20
 CHAMADAS = 3
-POR_BLOCO = 4
+ULTIMAS = 5
 
 
 def paginar(qs, numero):
@@ -42,19 +42,31 @@ def montar_capa(capa):
     chamadas += recentes
     usadas = {m.pk for m in [manchete, *chamadas] if m}
 
+    topo = set(usadas)
+    ultimas = list(Materia.objects.noticias().exclude(pk__in=usadas)[:ULTIMAS])
+    usadas |= {m.pk for m in ultimas}
+
+    # Na capa, cada editoria entra com uma notícia só; o resto está na página dela.
     blocos = []
     if capa.pk:
         for editoria in Editoria.objects.child_of(capa).live().public():
-            materias = list(editoria.materias().exclude(pk__in=usadas)[:POR_BLOCO])
-            materias.sort(key=lambda m: m.patrocinado)  # anúncio nunca abre a editoria
-            if materias:
-                blocos.append({"editoria": editoria, "materias": materias})
-    return {
-        "manchete": manchete,
-        "chamadas": chamadas,
-        "blocos": blocos,
-        "ultimas": list(Materia.objects.noticias()[:8]),
-    }
+            no_ar = editoria.materias().filter(patrocinado=False)
+            materia = (
+                no_ar.exclude(pk__in=usadas).first() or no_ar.exclude(pk__in=topo).first()
+                or no_ar.first()
+            )
+            if materia:
+                blocos.append({"editoria": editoria, "materias": [materia]})
+    return {"manchete": manchete, "chamadas": chamadas, "blocos": blocos, "ultimas": ultimas}
+
+
+def montar_secao(secao):
+    """Abertura da página de uma editoria ou coluna: manchete e até três destaques."""
+    no_ar = secao.materias().filter(patrocinado=False)
+    escolhida = getattr(secao, "manchete_id", None)
+    manchete = no_ar.filter(pk=escolhida).first() or no_ar.first()
+    chamadas = list(no_ar.exclude(pk=manchete.pk)[:CHAMADAS]) if manchete else []
+    return {"manchete": manchete, "chamadas": chamadas}
 
 
 def filtrar(editoria="", lugar="", autor="", assunto="", busca=""):
@@ -87,9 +99,11 @@ def registrar_leitura(materia, agente=""):
     LeituraHora.objects.filter(pk=linha.pk).update(total=F("total") + 1)
 
 
-def mais_lidas(limite=5):
+def mais_lidas(limite=5, secao=None):
     desde = timezone.now() - timedelta(hours=24)
+    qs = Materia.objects.live().public().filter(patrocinado=False, leituras__hora__gte=desde)
+    if secao:
+        qs = qs.child_of(secao)
     return list(
-        Materia.objects.live().public().filter(patrocinado=False, leituras__hora__gte=desde)
-        .annotate(lidas=Sum("leituras__total")).order_by("-lidas", "-first_published_at")[:limite]
+        qs.annotate(lidas=Sum("leituras__total")).order_by("-lidas", "-first_published_at")[:limite]
     )

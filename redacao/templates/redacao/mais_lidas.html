@@ -1,0 +1,1 @@
+{% load wagtailcore_tags %}{% if mais_lidas %}<section class="lidas"><h2>{{ rotulo|default:"Mais lidas" }}</h2><ol>{% for m in mais_lidas %}<li><a href="{% pageurl m %}">{{ m.title }}</a></li>{% endfor %}</ol></section>{% endif %}

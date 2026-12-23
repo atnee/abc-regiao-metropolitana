@@ -1,0 +1,15 @@
+{% extends "redacao/base.html" %}
+{% block cor %}{{ page.cor }}{% endblock %}
+{% block conteudo %}
+<div class="largura">
+  <div class="titulo-secao"><h1>{{ page.title }}</h1>{% if page.descricao %}<p>{{ page.descricao }}</p>{% endif %}</div>
+  {% if not topo.manchete and not pagina.object_list %}<p class="apoio">Nenhuma matéria publicada ainda.</p>{% endif %}
+  {% if topo.manchete and pagina.number == 1 %}{% include "redacao/abertura.html" with m=topo.manchete chamadas=topo.chamadas %}{% endif %}
+  <div class="com-lateral">
+    <div>{% if pagina.object_list %}<h2>Mais de {{ page.title }}</h2>
+      {% for m in pagina %}{% include "redacao/cartao.html" with estilo="item" %}{% endfor %}
+      {% include "redacao/paginas.html" %}{% endif %}</div>
+    <aside>{% include "redacao/mais_lidas.html" %}{% include "redacao/anuncio.html" with a=anuncios.lateral %}</aside>
+  </div>
+</div>
+{% endblock %}

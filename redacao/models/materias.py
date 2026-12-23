@@ -10,7 +10,7 @@ from modelcluster.fields import ParentalKey, ParentalManyToManyField
 from taggit.models import TaggedItemBase
 from wagtail import blocks
 from wagtail.admin.forms import WagtailAdminPageForm
-from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
+from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel, PageChooserPanel
 from wagtail.fields import StreamField
 from wagtail.images.blocks import ImageChooserBlock
 from wagtail.models import Orderable, Page, PageManager
@@ -46,10 +46,16 @@ class Listagem(Page):
         return Materia.objects.child_of(self).no_ar()
 
     def get_context(self, request, *args, **kwargs):
-        from ..consultas import paginar
+        from ..consultas import mais_lidas, montar_secao, paginar
 
         contexto = super().get_context(request, *args, **kwargs)
-        contexto["pagina"] = paginar(self.materias(), request.GET.get("pagina"))
+        topo = montar_secao(self)
+        usadas = [m.pk for m in [topo["manchete"], *topo["chamadas"]] if m]
+        contexto["topo"] = topo
+        contexto["pagina"] = paginar(
+            self.materias().exclude(pk__in=usadas), request.GET.get("pagina")
+        )
+        contexto["mais_lidas"] = mais_lidas(secao=self)
         return contexto
 
 
@@ -65,8 +71,14 @@ class Editoria(Listagem):
 
     descricao = models.CharField("descrição", max_length=200, blank=True)
     cor = models.CharField(max_length=10, choices=Cor.choices, default=Cor.VERMELHO)
-    content_panels = Page.content_panels + [FieldPanel("descricao"), FieldPanel("cor")]
-    template = "redacao/lista.html"
+    manchete = models.ForeignKey(
+        "redacao.Materia", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+        help_text="Abre a página desta editoria. Vazia: entra a notícia mais recente.",
+    )
+    content_panels = Page.content_panels + [
+        PageChooserPanel("manchete"), FieldPanel("descricao"), FieldPanel("cor"),
+    ]
+    template = "redacao/editoria.html"
 
     class Meta:
         verbose_name = "editoria"
@@ -82,7 +94,7 @@ class Coluna(Listagem):
     )
     descricao = models.CharField("descrição", max_length=200, blank=True)
     content_panels = Page.content_panels + [FieldPanel("colunista"), FieldPanel("descricao")]
-    template = "redacao/lista.html"
+    template = "redacao/editoria.html"
 
     class Meta:
         verbose_name = "coluna de opinião"
@@ -265,10 +277,13 @@ class Materia(Page):
         return resposta
 
     def get_context(self, request, *args, **kwargs):
+        from ..consultas import mais_lidas
+
         contexto = super().get_context(request, *args, **kwargs)
         contexto["relacionadas"] = (
             Materia.objects.sibling_of(self, inclusive=False).no_ar()[:3] if self.pk else []
         )
+        contexto["mais_lidas"] = mais_lidas()
         return contexto
 
 
