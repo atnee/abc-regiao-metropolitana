@@ -2,10 +2,11 @@
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.urls import path
+from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_safe
 
-from .consultas import filtrar, mais_lidas, montar_capa, paginar
-from .models import Anuncio, Autor, Capa, Edicao, Editoria, Lugar, Materia
+from .consultas import autores_publicos, completar, filtrar, mais_lidas, montar_capa, paginar
+from .models import Anuncio, Capa, Edicao, Editoria, Lugar, Materia
 
 
 def _foto(request, foto, corte="fill-1200x675|format-webp"):
@@ -34,6 +35,7 @@ def _resumo(request, m):
 
 
 @require_safe
+@cache_control(public=True, max_age=60)
 def capa(request):
     dados = montar_capa(get_object_or_404(Capa.objects.live()))
     resumo = lambda m: _resumo(request, m)  # noqa: E731
@@ -50,6 +52,7 @@ def capa(request):
 
 
 @require_safe
+@cache_control(public=True, max_age=60)
 def materias(request):
     filtros = {c: request.GET.get(c, "") for c in ("editoria", "lugar", "autor", "assunto", "busca")}
     pagina = paginar(filtrar(**filtros), request.GET.get("pagina"))
@@ -61,6 +64,7 @@ def materias(request):
 
 
 @require_safe
+@cache_control(public=True, max_age=60)
 def materia(request, pk):
     m = get_object_or_404(Materia.objects.no_ar(), pk=pk)
     return JsonResponse({
@@ -76,6 +80,7 @@ def materia(request, pk):
 
 
 @require_safe
+@cache_control(public=True, max_age=60)
 def listas(request, qual):
     dados = {
         "editorias": lambda: [
@@ -96,9 +101,9 @@ def listas(request, qual):
         "autores": lambda: [
             {"nome": a.nome, "slug": a.slug, "cargo": a.cargo, "biografia": a.biografia,
              "foto": _foto(request, a.foto, "fill-400x400|format-webp")}
-            for a in Autor.objects.select_related("foto")
+            for a in autores_publicos().select_related("foto")
         ],
-        "mais-lidas": lambda: [_resumo(request, m) for m in mais_lidas()],
+        "mais-lidas": lambda: [_resumo(request, m) for m in completar(mais_lidas())],
         "anuncios": lambda: [
             {"anunciante": a.anunciante, "espaco": a.espaco, "link": a.link,
              "imagem": _foto(request, a.imagem, "max-1200x1200|format-webp")}

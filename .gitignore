@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 db.sqlite3*
 media/
+copias/
 static_coletado/
 .env
 

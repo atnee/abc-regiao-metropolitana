@@ -3,19 +3,57 @@ import re
 from datetime import timedelta
 
 from django.core.paginator import Paginator
-from django.db.models import F, Q, Sum
+from django.db import transaction
+from django.db.models import Count, F, Q, Sum, prefetch_related_objects
+from django.db.models.functions import TruncDay
 from django.utils import timezone
 
-from .models import Edicao, Editoria, LeituraHora, Materia
+from taggit.models import Tag
+from wagtail.models import Page
+
+from .models import Autor, AutoriaMateria, Coluna, Edicao, Editoria, LeituraHora, Materia
 
 POR_PAGINA = 20
 CHAMADAS = 3
 ULTIMAS = 5
 
 
+def completar(materias):
+    """Busca de uma vez a foto, os autores e a seção de todas. Sem isto, cada cartão da
+    página faria as próprias consultas ao banco."""
+    materias = [m for m in materias if m]
+    prefetch_related_objects(materias, "foto__renditions", "autorias__autor")
+    tamanho = Page.steplen
+    falta = [m for m in materias if "secao" not in m.__dict__]
+    caminhos = {m.path[:-tamanho] for m in falta}
+    secoes = {s.path: s for s in Page.objects.filter(path__in=caminhos).specific()}
+    for m in falta:
+        m.secao = secoes[m.path[:-tamanho]]
+    return materias
+
+
 def paginar(qs, numero):
     """Página inválida cai na primeira; além do fim, na última."""
-    return Paginator(qs, POR_PAGINA).get_page(numero)
+    pagina = Paginator(qs, POR_PAGINA).get_page(numero)
+    pagina.object_list = completar(pagina.object_list)
+    return pagina
+
+
+def autores_publicos():
+    """Quem assina algo que está no ar ou tem coluna. Cadastro sem publicação não aparece."""
+    assinam = AutoriaMateria.objects.filter(materia__in=Materia.objects.live().public())
+    return Autor.objects.filter(
+        Q(pk__in=assinam.values("autor"))
+        | Q(pk__in=Coluna.objects.live().public().values("colunista"))
+    )
+
+
+def assuntos_publicos():
+    """Só assuntos de matéria no ar: o de um rascunho poderia entregar uma apuração."""
+    no_ar = Materia.objects.live().public()
+    return Tag.objects.filter(
+        pk__in=Materia.assuntos.through.objects.filter(content_object__in=no_ar).values("tag")
+    )
 
 
 def montar_capa(capa):
@@ -57,6 +95,7 @@ def montar_capa(capa):
             )
             if materia:
                 blocos.append({"editoria": editoria, "materias": [materia]})
+    completar([manchete, *chamadas, *ultimas, *(b["materias"][0] for b in blocos)])
     return {"manchete": manchete, "chamadas": chamadas, "blocos": blocos, "ultimas": ultimas}
 
 
@@ -79,6 +118,7 @@ def montar_secao(secao):
     escolhida = getattr(secao, "manchete_id", None)
     manchete = no_ar.filter(pk=escolhida).first() or no_ar.first()
     chamadas = list(no_ar.exclude(pk=manchete.pk)[:CHAMADAS]) if manchete else []
+    completar([manchete, *chamadas])
     return {"manchete": manchete, "chamadas": chamadas}
 
 
@@ -120,3 +160,26 @@ def mais_lidas(limite=5, secao=None):
     return list(
         qs.annotate(lidas=Sum("leituras__total")).order_by("-lidas", "-first_published_at")[:limite]
     )
+
+
+DIAS_POR_HORA = 30
+
+
+@transaction.atomic
+def resumir_leituras():
+    """Depois de 30 dias a hora deixa de importar: fica um total por matéria e por dia."""
+    hoje = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+    antigas = LeituraHora.objects.filter(hora__lt=hoje - timedelta(days=DIAS_POR_HORA))
+    dias = list(
+        antigas.order_by().annotate(dia=TruncDay("hora")).values("materia", "dia")
+        .annotate(soma=Sum("total"), linhas=Count("pk")).filter(linhas__gt=1)
+    )
+    for d in dias:
+        antigas.filter(
+            materia=d["materia"], hora__gte=d["dia"], hora__lt=d["dia"] + timedelta(days=1)
+        ).delete()
+    LeituraHora.objects.bulk_create(
+        [LeituraHora(materia_id=d["materia"], hora=d["dia"], total=d["soma"]) for d in dias],
+        batch_size=500,
+    )
+    return len(dias)

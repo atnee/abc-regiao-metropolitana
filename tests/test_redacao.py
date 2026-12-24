@@ -24,22 +24,6 @@ from redacao.preparo import preparar
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture(autouse=True)
-def midia(settings, tmp_path):
-    settings.MEDIA_ROOT = tmp_path
-    settings.PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
-
-
-@pytest.fixture
-def capa():
-    return preparar()
-
-
-@pytest.fixture
-def autor():
-    return Autor.objects.create(nome="Ana", slug="ana")
-
-
 def foto(credito="Fulana"):
     b = BytesIO()
     Image.new("RGB", (40, 30), "red").save(b, "PNG")
@@ -381,7 +365,8 @@ def test_rss_e_mapas(capa, autor, client):
     assert "Notícia &amp; cia" in client.get("/rss/cidade/").text
     mapa = client.get("/sitemap-noticias.xml").text
     assert m.full_url in mapa and "Publi" not in mapa
-    assert client.get("/sitemap.xml").status_code == 200
+    assert "/sitemap-paginas.xml" in client.get("/sitemap.xml").text
+    assert m.full_url in client.get("/sitemap-paginas.xml").text
 
 
 def test_cinco_senhas_erradas_bloqueiam(capa, client):

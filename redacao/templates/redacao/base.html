@@ -27,7 +27,7 @@
   <div class="largura">
     <img src="{% static 'redacao/marca/abc-metropolitana-negativo.svg' %}" alt="{{ jornal }} Região Metropolitana" width="165" height="96" loading="lazy">
     <nav aria-label="Rodapé">{% for e in edicoes %}<a href="{% pageurl e %}">{{ e.title }}</a>{% endfor %}{% for e in menu %}<a href="{% pageurl e %}">{{ e.title }}</a>{% endfor %}</nav>
-    <p><a href="{% url 'rss' %}">RSS</a> <a href="/painel/">Painel da redação</a></p>
+    <p><a href="{% url 'rss' %}">RSS</a>{% if demonstracao %} <a href="/painel/">Painel da redação</a>{% endif %}</p>
   </div>
 </footer>
 {% wagtailuserbar %}

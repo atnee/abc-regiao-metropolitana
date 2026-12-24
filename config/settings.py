@@ -34,7 +34,7 @@ INSTALLED_APPS = [
     "wagtail.contrib.sitemaps",
     "wagtail.embeds",
     "wagtail.sites",
-    "wagtail.users",
+    "config.apps.UsuariosConfig",
     "wagtail.snippets",
     "wagtail.documents",
     "wagtail.images",
@@ -44,6 +44,9 @@ INSTALLED_APPS = [
     "modelcluster",
     "taggit",
     "axes",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -55,10 +58,13 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "redacao.protecao.Cabecalhos",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
+    "redacao.protecao.DuasEtapas",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
@@ -93,18 +99,25 @@ AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
 ]
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": f"django.contrib.auth.password_validation.{nome}"}
-    for nome in (
-        "UserAttributeSimilarityValidator",
-        "MinimumLengthValidator",
-        "CommonPasswordValidator",
-        "NumericPasswordValidator",
+    {"NAME": f"django.contrib.auth.password_validation.{nome}", "OPTIONS": opcoes}
+    for nome, opcoes in (
+        ("UserAttributeSimilarityValidator", {}),
+        ("MinimumLengthValidator", {"min_length": 12}),
+        ("CommonPasswordValidator", {}),
+        ("NumericPasswordValidator", {}),
     )
 ]
+# Código do celular além da senha. Desligado só na demonstração, para facilitar a apresentação.
+DUAS_ETAPAS = os.environ.get("DJANGO_DUAS_ETAPAS", "0" if DEBUG else "1") == "1"
+SESSION_COOKIE_AGE = 12 * 60 * 60  # a sessão vale um turno de trabalho
+
+# Quantos proxies nossos ficam na frente do sistema (Nginx, Cloudflare...). Zero: nenhum.
+PROXIES = int(os.environ.get("DJANGO_PROXIES", "0" if DEBUG else "1"))
 # Cinco senhas erradas bloqueiam aquele usuário naquele endereço por uma hora.
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = 1
 AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_CLIENT_IP_CALLABLE = "redacao.protecao.ip_do_visitante"
 AXES_LOCKOUT_TEMPLATE = "redacao/bloqueio.html"
 
 LANGUAGE_CODE = "pt-br"
@@ -128,14 +141,22 @@ else:
     EMAIL_USE_TLS = True
     DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_REMETENTE", "nao-responda@localhost")
 
+# Cópias de segurança. Em produção, aponte para outro disco ou para a nuvem.
+PASTA_COPIAS = Path(os.environ.get("PASTA_COPIAS", BASE_DIR / "copias"))
+COPIAS_GUARDADAS = int(os.environ.get("COPIAS_GUARDADAS", "30"))
+
 WAGTAIL_GRAVATAR_PROVIDER_URL = None  # não envia e-mails da equipe a terceiros
 WAGTAIL_ALLOW_UNICODE_SLUGS = False  # endereços sem acento
 # Nome do jornal: títulos, RSS, painel e textos saem todos daqui.
 NOME_DO_JORNAL = "ABC"
 WAGTAIL_SITE_NAME = NOME_DO_JORNAL
+OTP_TOTP_ISSUER = f"Redação {NOME_DO_JORNAL}"
 WAGTAILADMIN_BASE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
 WAGTAILIMAGES_IMAGE_MODEL = "redacao.Foto"
 WAGTAILIMAGES_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif"]
+WAGTAILIMAGES_MAX_UPLOAD_SIZE = 20 * 1024 * 1024
+WAGTAILIMAGES_MAX_IMAGE_PIXELS = 100_000_000
+WAGTAILDOCS_EXTENSIONS = ["pdf", "csv", "xlsx", "docx", "odt", "ods"]
 TAGGIT_CASE_INSENSITIVE = True
 TAGGIT_STRIP_UNICODE_WHEN_SLUGIFYING = True
 WAGTAILSEARCH_BACKENDS = {
@@ -146,7 +167,9 @@ WAGTAILSEARCH_BACKENDS = {
 }
 
 if not DEBUG:
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    if PROXIES:  # sem proxy, qualquer visitante poderia forjar este cabeçalho
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = os.environ.get("DJANGO_SSL_REDIRECT", "1") == "1"
+    SECURE_HSTS_SECONDS = int(os.environ.get("DJANGO_HSTS_SEGUNDOS", 30 * 24 * 60 * 60))
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

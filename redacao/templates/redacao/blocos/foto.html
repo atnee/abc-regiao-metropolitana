@@ -1,1 +1,1 @@
-{% load wagtailimages_tags %}<figure>{% image value.imagem width-1200 loading="lazy" %}<figcaption>{{ value.legenda|default:value.imagem.legenda }} {{ value.imagem.assinatura }}</figcaption></figure>
+{% load wagtailimages_tags %}{% if value.imagem %}<figure>{% image value.imagem width-1200 loading="lazy" %}<figcaption>{{ value.legenda|default:value.imagem.legenda }} {{ value.imagem.assinatura }}</figcaption></figure>{% endif %}

@@ -1,0 +1,32 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Verificação em duas etapas | {{ jornal }}</title>
+<style>
+body{font:1.05rem/1.5 system-ui,sans-serif;color:#111;background:#f4f4f4;margin:0;padding:1.5rem 1rem}
+main{max-width:30rem;margin:2rem auto;background:#fff;padding:1.5rem;border-top:6px solid #cd1719}
+h1{font-size:1.4rem;line-height:1.25;margin:0 0 1rem}
+label{display:block;font-weight:600;margin-top:1rem}
+input[type=text]{font:1.4rem ui-monospace,monospace;width:100%;box-sizing:border-box;padding:.6rem;border:2px solid #555;border-radius:4px}
+button,.botao{display:inline-block;font:600 1.05rem system-ui,sans-serif;background:#cd1719;color:#fff;border:0;border-radius:4px;padding:.75rem 1.2rem;margin-top:1rem;text-decoration:none;cursor:pointer}
+.sair{background:none;color:#444;text-decoration:underline;padding-left:0}
+.errorlist{color:#a80f11;font-weight:600;list-style:none;padding:0;margin:.5rem 0 0}
+img{display:block;margin:1rem auto;max-width:100%}
+code{font:1rem ui-monospace,monospace;overflow-wrap:anywhere}
+.codigos{columns:2;list-style:none;padding:1rem;background:#f4f4f4}
+</style></head><body><main>
+{% if reserva %}
+<h1>Pronto. Guarde estes códigos de reserva</h1>
+<p>Se você perder o celular, cada código abaixo serve uma vez no lugar do código do aplicativo. Anote em papel ou no seu gerenciador de senhas: eles não aparecem de novo.</p>
+<ul class="codigos">{% for c in reserva %}<li><code>{{ c }}</code></li>{% endfor %}</ul>
+<a class="botao" href="{{ destino }}">Já guardei, abrir o painel</a>
+{% else %}
+{% if qr %}<h1>Proteja sua conta com o celular</h1>
+<p>Abra um aplicativo autenticador, como o Google Authenticator ou o Microsoft Authenticator, e aponte para a imagem.</p>
+<img src="{{ qr }}" alt="Código QR para o aplicativo autenticador">
+<p>Sem câmera? Digite esta chave no aplicativo: <code>{{ chave }}</code></p>
+{% else %}<h1>Digite o código do celular</h1>
+<p>Abra o aplicativo autenticador e copie os seis números. Sem o celular, use um dos seus códigos de reserva.</p>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ destino }}">
+{{ form.codigo.label_tag }}{{ form.codigo }}{{ form.codigo.errors }}
+<button>Confirmar</button></form>
+<form method="post" action="{% url 'wagtailadmin_logout' %}">{% csrf_token %}<button class="sair">Sair desta conta</button></form>
+{% endif %}
+</main></body></html>

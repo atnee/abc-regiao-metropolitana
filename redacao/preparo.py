@@ -44,6 +44,7 @@ def _todas(modelo, app="redacao"):
 GERAIS = {REPORTER: ["wagtailadmin.access_admin"]}
 GERAIS[EDITOR] = GERAIS[REPORTER] + [
     "redacao.marcar_conteudo_pago", *_todas("autor"), *_todas("lugar"), *_todas("pedidoresposta"),
+    *_todas("tag", "taggit"),
 ]
 GERAIS[ADMINISTRADOR] = GERAIS[EDITOR] + [
     *_todas("anuncio"), *_todas("user", "auth"), *_todas("redirect", "wagtailredirects"),

@@ -36,6 +36,12 @@ class Anuncio(models.Model):
     class Meta:
         ordering = ["-inicio"]
         verbose_name = "anúncio"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(fim__gt=models.F("inicio")), name="anuncio_fim_depois_do_inicio",
+                violation_error_message="O fim precisa ser depois do início.",
+            )
+        ]
 
     def clean(self):
         if self.inicio and self.fim and self.fim <= self.inicio:

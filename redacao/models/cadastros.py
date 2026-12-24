@@ -1,9 +1,15 @@
 """Cadastros de apoio: fotos, autores e lugares."""
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Q
+from django.db.models.functions import Lower
 from django.utils.text import slugify
 from wagtail.admin.panels import FieldPanel
+from wagtail.contrib.redirects.models import Redirect
 from wagtail.images.models import AbstractImage, AbstractRendition, Image
 from wagtail.search import index
+
+from ..fotos import sem_dados_ocultos
 
 
 class Foto(AbstractImage):
@@ -27,6 +33,14 @@ class Foto(AbstractImage):
         verbose_name = "foto"
         verbose_name_plural = "fotos"
 
+    def save(self, *args, **kwargs):
+        if self.file and not self.file._committed:
+            limpa = sem_dados_ocultos(self.file)
+            if limpa is not self.file:
+                self.file = limpa
+                self._set_image_file_metadata()
+        super().save(*args, **kwargs)
+
     @property
     def assinatura(self):
         """'Foto: Fulana', ou o próprio crédito quando já diz que é arte."""
@@ -46,7 +60,9 @@ class FotoVersao(AbstractRendition):
 
 
 class ComEndereco(models.Model):
-    """Preenche o endereço a partir do nome quando ele fica vazio."""
+    """Preenche o endereço a partir do nome e redireciona o antigo quando ele muda."""
+
+    rota = ""  # começo do endereço público, como "autor"
 
     slug = models.SlugField(
         "endereço", unique=True, blank=True, help_text="Deixe vazio para gerar pelo nome."
@@ -61,10 +77,19 @@ class ComEndereco(models.Model):
             self.slug, n = base, 2
             while type(self).objects.filter(slug=self.slug).exclude(pk=self.pk).exists():
                 self.slug, n = f"{base}-{n}", n + 1
+        antigo = type(self).objects.filter(pk=self.pk).values_list("slug", flat=True).first()
         super().save(*args, **kwargs)
+        if antigo and antigo != self.slug:
+            novo = f"/{self.rota}/{self.slug}/"
+            Redirect.objects.filter(old_path=Redirect.normalise_path(novo)).delete()
+            Redirect.objects.update_or_create(
+                old_path=Redirect.normalise_path(f"/{self.rota}/{antigo}/"), site=None,
+                defaults={"redirect_link": novo, "is_permanent": True},
+            )
 
 
 class Autor(index.Indexed, ComEndereco):
+    rota = "autor"
     nome = models.CharField(max_length=120)
     cargo = models.CharField(max_length=120, blank=True)
     biografia = models.TextField(blank=True)
@@ -88,6 +113,8 @@ class Autor(index.Indexed, ComEndereco):
 class Lugar(index.Indexed, ComEndereco):
     """Região de integração (sem região acima) ou município."""
 
+    rota = "lugar"
+
     nome = models.CharField(max_length=80)
     regiao = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.PROTECT,
@@ -102,6 +129,27 @@ class Lugar(index.Indexed, ComEndereco):
         ordering = ["nome"]
         verbose_name = "lugar"
         verbose_name_plural = "lugares"
+        constraints = [
+            models.UniqueConstraint(
+                Lower("nome"), "regiao", name="municipio_unico_na_regiao",
+                violation_error_message="Este município já existe nesta região.",
+            ),
+            models.UniqueConstraint(
+                Lower("nome"), condition=Q(regiao__isnull=True), name="regiao_unica",
+                violation_error_message="Esta região já existe.",
+            ),
+        ]
+
+    def clean(self):
+        """São só dois níveis: região e município."""
+        if not self.regiao_id:
+            return
+        if self.regiao_id == self.pk or self.regiao.regiao_id:
+            raise ValidationError({"regiao": "Escolha uma região, não um município."})
+        if self.pk and self.municipios.exists():
+            raise ValidationError(
+                {"regiao": "Este lugar é uma região com municípios e não pode ficar dentro de outra."}
+            )
 
     @property
     def tipo(self):

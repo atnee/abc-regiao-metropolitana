@@ -2,9 +2,12 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.syndication.views import Feed
+from django.db.models import Max
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
+from wagtail.contrib.sitemaps import Sitemap
 
+from .consultas import completar
 from .models import Editoria, Materia
 
 
@@ -14,7 +17,7 @@ class Ultimas(Feed):
     description = "Últimas notícias do Pará"
 
     def items(self):
-        return Materia.objects.noticias()[:30]
+        return completar(Materia.objects.noticias()[:30])
 
     def item_title(self, item):
         return f"[{item.selo}] {item.title}" if item.selo else item.title
@@ -43,7 +46,7 @@ class PorEditoria(Ultimas):
         return obj.full_url
 
     def items(self, obj):
-        return obj.materias()[:30]
+        return completar(obj.materias()[:30])
 
 
 def sitemap_noticias(request):
@@ -54,3 +57,15 @@ def sitemap_noticias(request):
         {"materias": Materia.objects.noticias().filter(first_published_at__gte=desde)[:1000]},
         content_type="application/xml",
     )
+
+
+class MapaDoSite(Sitemap):
+    """Dividido em partes: com milhares de matérias, um arquivo só demoraria demais."""
+
+    limit = 1000
+
+    def get_latest_lastmod(self):
+        return self.items().aggregate(ultima=Max("last_published_at"))["ultima"]
+
+
+MAPAS = {"paginas": MapaDoSite}

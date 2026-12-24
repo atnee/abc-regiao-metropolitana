@@ -1,5 +1,8 @@
+from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
+from taggit.models import Tag
 from wagtail import hooks
+from wagtail.admin.panels import FieldPanel
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
@@ -24,8 +27,43 @@ register_snippet(_cadastro(
 ))
 
 
+class AssuntoViewSet(SnippetViewSet):
+    """Permite corrigir ou apagar assuntos. Renomear vale para todas as matérias."""
+
+    model = Tag
+    icon, menu_order, add_to_admin_menu = "tag", 225, True
+    menu_label = "Assuntos"
+    list_display, search_fields, ordering = ["name", "slug"], ["name"], ["name"]
+    panels = [FieldPanel("name", heading="Nome"), FieldPanel("slug", heading="Endereço")]
+
+
+register_snippet(AssuntoViewSet)
+
+
 @hooks.register("before_create_page")
 def so_editor_cria_secao(request, pai, tipo):
     """Repórter escreve matérias, mas não cria editorias, colunas nem edições."""
     if tipo in (Editoria, Coluna, Edicao) and not pai.permissions_for_user(request.user).can_publish_subpage():
         raise PermissionDenied
+
+
+@hooks.register("before_copy_page")
+def so_editor_copia_secao(request, pagina):
+    if isinstance(pagina.specific, (Editoria, Coluna, Edicao)):
+        if not pagina.get_parent().permissions_for_user(request.user).can_publish_subpage():
+            raise PermissionDenied
+
+
+@hooks.register("before_edit_user")
+@hooks.register("before_delete_user")
+def protege_superusuario(request, usuario):
+    """Sem isto, um administrador trocaria a senha do superusuário e tomaria o sistema."""
+    if usuario.is_superuser and not request.user.is_superuser:
+        raise PermissionDenied
+
+
+@hooks.register("before_bulk_action")
+def protege_superusuario_em_lote(request, acao, objetos, tela):
+    for objeto in objetos:
+        if isinstance(objeto, get_user_model()):
+            protege_superusuario(request, objeto)

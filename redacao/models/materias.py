@@ -5,9 +5,10 @@ from django.db import models
 from django.utils import timezone
 from django.utils.functional import cached_property
 from django.utils.html import format_html
+from django.utils.text import slugify
 from modelcluster.contrib.taggit import ClusterTaggableManager
 from modelcluster.fields import ParentalKey, ParentalManyToManyField
-from taggit.models import TaggedItemBase
+from taggit.models import Tag, TaggedItemBase
 from wagtail import blocks
 from wagtail.admin.forms import WagtailAdminPageForm
 from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel, PageChooserPanel
@@ -167,6 +168,13 @@ class AssuntoMateria(TaggedItemBase):
     )
 
 
+def assuntos_sem_repeticao(nomes):
+    """"Policia", "polícia" e "POLÍCIA" são o mesmo assunto: vale o que já está cadastrado."""
+    por_endereco = {slugify(n): n.strip() for n in reversed(nomes) if slugify(n)}
+    existentes = dict(Tag.objects.filter(slug__in=por_endereco).values_list("slug", "name"))
+    return sorted(existentes.get(e, n) for e, n in por_endereco.items())
+
+
 class MateriaForm(WagtailAdminPageForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -182,6 +190,8 @@ class MateriaForm(WagtailAdminPageForm):
             if pago and not (anunciante or "").strip():
                 campo = "anunciante" if "anunciante" in self.fields else None
                 self.add_error(campo, "Informe o anunciante do conteúdo pago.")
+        if dados.get("assuntos"):
+            dados["assuntos"] = assuntos_sem_repeticao(dados["assuntos"])
         return dados
 
 
@@ -274,7 +284,7 @@ class Materia(Page):
 
     @property
     def autores(self):
-        return [a.autor for a in self.autorias.select_related("autor").order_by("sort_order")]
+        return [a.autor for a in self.autorias.all()]
 
     @property
     def atualizada(self):
@@ -294,7 +304,10 @@ class Materia(Page):
         if self.patrocinado and not self.anunciante.strip():
             faltas.append("Conteúdo pago precisa do nome do anunciante.")
         fotos = [self.foto] if self.foto else []
-        fotos += [b.value["imagem"] for b in self.corpo if b.block_type == "foto"]
+        no_texto = [b.value["imagem"] for b in self.corpo if b.block_type == "foto"]
+        if None in no_texto:
+            faltas.append("Uma foto do texto foi apagada do acervo. Troque ou retire o bloco.")
+        fotos += no_texto
         faltas += [
             f'A foto "{f.title}" está sem crédito.' for f in fotos if f and not f.tem_credito
         ]

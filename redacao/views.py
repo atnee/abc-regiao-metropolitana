@@ -1,9 +1,9 @@
-from django.http import Http404
+from django.conf import settings
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
-from taggit.models import Tag
 
-from .consultas import filtrar, paginar
-from .models import Autor, Lugar
+from .consultas import assuntos_publicos, autores_publicos, filtrar, paginar
+from .models import Lugar
 
 
 def _lista(request, titulo, qs, **extra):
@@ -19,7 +19,7 @@ def busca(request):
 
 
 def por_autor(request, slug):
-    autor = get_object_or_404(Autor, slug=slug)
+    autor = get_object_or_404(autores_publicos(), slug=slug)
     return _lista(request, autor.nome, filtrar(autor=slug), descricao=autor.biografia)
 
 
@@ -28,7 +28,18 @@ def por_lugar(request, slug):
 
 
 def por_assunto(request, slug):
-    assunto = Tag.objects.filter(slug=slug).first()
-    if not assunto:
-        raise Http404
+    assunto = get_object_or_404(assuntos_publicos(), slug=slug)
     return _lista(request, assunto.name.capitalize(), filtrar(assunto=slug))
+
+
+def robots(request):
+    linhas = ["User-agent: *"]
+    if settings.DEBUG:
+        linhas.append("Disallow: /")
+    else:
+        linhas += [
+            "Disallow: /painel/", "Disallow: /busca/", "Disallow: /api/", "",
+            f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}",
+            f"Sitemap: {request.build_absolute_uri('/sitemap-noticias.xml')}",
+        ]
+    return HttpResponse("\n".join(linhas) + "\n", content_type="text/plain; charset=utf-8")
