@@ -28,13 +28,13 @@ if DEBUG:
         CSRF_TRUSTED_ORIGINS.append("https://*.app.github.dev")
 
 INSTALLED_APPS = [
-    "redacao",
+    "redacao.apps.RedacaoConfig",
     "wagtail.contrib.redirects",
     "wagtail.contrib.routable_page",
     "wagtail.contrib.sitemaps",
     "wagtail.embeds",
     "wagtail.sites",
-    "config.apps.UsuariosConfig",
+    "redacao.apps.EquipeConfig",
     "wagtail.snippets",
     "wagtail.documents",
     "wagtail.images",
@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
+    "django.contrib.humanize",
     "django.contrib.staticfiles",
     "django.contrib.sitemaps",
 ]
@@ -151,6 +152,7 @@ WAGTAIL_ALLOW_UNICODE_SLUGS = False  # endereços sem acento
 NOME_DO_JORNAL = "ABC"
 WAGTAIL_SITE_NAME = NOME_DO_JORNAL
 OTP_TOTP_ISSUER = f"Redação {NOME_DO_JORNAL}"
+WAGTAILADMIN_USER_LOGIN_FORM = "redacao.entrada.Entrada"
 WAGTAILADMIN_BASE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
 WAGTAILIMAGES_IMAGE_MODEL = "redacao.Foto"
 WAGTAILIMAGES_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif"]

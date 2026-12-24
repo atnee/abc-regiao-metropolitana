@@ -1,0 +1,13 @@
+{% load wagtailcore_tags humanize %}{# Uma matéria em qualquer lista do painel. #}
+{% with m=i.materia %}<li class="op-linha cor-{{ i.secao.cor|default:'preto' }}">
+  <div class="op-texto">
+    {% if i.secao %}<p class="op-secao">{{ i.secao.title }}</p>{% endif %}
+    <h3>{% if i.editar %}<a href="{{ i.editar }}">{{ i.titulo }}</a>{% else %}<a href="{% url 'wagtailadmin_pages:view_draft' m.pk %}" target="_blank" rel="noreferrer">{{ i.titulo }}</a>{% endif %}</h3>
+    {% if i.devolucao %}<p class="op-recado"><strong>{% if i.devolucao.finished_by %}{{ i.devolucao.finished_by.get_full_name|default:i.devolucao.finished_by.username }}{% else %}Revisor{% endif %}:</strong> {{ i.devolucao.comment|default:"devolvida sem comentário" }}</p>{% endif %}
+    <p class="op-dados">{% if mostrar_dono and m.owner %}{{ m.owner.get_full_name|default:m.owner.username }}, {% endif %}{% if chave == "agendadas" and m.go_live_at %}sai em {{ m.go_live_at|date:"d/m, H\hi" }}{% elif chave == "publicadas" %}{{ m.first_published_at|date:"d/m/Y, H\hi" }}{% else %}alterada em {{ m.latest_revision_created_at|date:"d/m, H\hi" }}{% endif %}{% if m.live and m.has_unpublished_changes %}. Tem alterações ainda não publicadas{% endif %}</p>
+  </div>
+  <div class="op-acoes">
+    {% if i.leituras is not None %}<span class="op-leituras"><b>{{ i.leituras|intcomma }}</b> leitura{{ i.leituras|pluralize }}</span>{% endif %}
+    {% if i.editar and chave == "devolvidas" %}<a class="button" href="{{ i.editar }}">Corrigir</a>{% elif i.editar and chave == "rascunhos" %}<a class="button button-secondary" href="{{ i.editar }}">Continuar</a>{% elif chave == "revisao" or chave == "agendadas" %}<a class="button button-secondary" href="{% url 'wagtailadmin_pages:view_draft' m.pk %}" target="_blank" rel="noreferrer">Ler</a>{% elif m.live %}<a class="button button-secondary" href="{% pageurl m %}" target="_blank" rel="noreferrer">Ver no site</a>{% endif %}
+  </div>
+</li>{% endwith %}

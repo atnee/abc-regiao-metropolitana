@@ -1,0 +1,23 @@
+msgid ""
+msgstr "Language: pt_BR\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "A network error occurred."
+msgstr "Falha de conexão."
+
+msgid "A server error occurred."
+msgstr "Erro no servidor."
+
+msgid "Autosave in progress…"
+msgstr "Salvando…"
+
+msgid "Changes have been autosaved."
+msgstr "Mudanças salvas automaticamente."
+
+msgid "Complex"
+msgstr "Difícil"
+
+msgid "Fair"
+msgstr "Razoável"
+
+msgid "Good"
+msgstr "Boa"

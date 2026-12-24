@@ -8,10 +8,10 @@ from django.db import transaction
 from django.utils.text import slugify
 from wagtail.models import (
     Collection, GroupApprovalTask, GroupCollectionPermission, GroupPagePermission, Page, Site,
-    Workflow, WorkflowPage, WorkflowTask,
+    TaskState, Workflow, WorkflowPage, WorkflowTask,
 )
 
-from .models import Capa, Edicao, Editoria, Lugar
+from .models import AprovacaoRevisor, Capa, Edicao, Editoria, Lugar
 
 # Nomes, ordem e cores do projeto gráfico impresso.
 EDITORIAS = [
@@ -20,19 +20,23 @@ EDITORIAS = [
 ]
 # Páginas que vivem dentro de uma editoria.
 SUBEDITORIAS = [("Cultura", "Social", "laranja")]
+JORNALISTA, REVISOR, ADMINISTRADOR = "Jornalista", "Revisor", "Administrador"
+# Nomes usados até a versão 1: quem já tem o sistema instalado não perde a equipe.
+NOMES_ANTIGOS = {"Repórter": JORNALISTA, "Editor": REVISOR}
+REVISAO, APROVACAO = "revisão", "Aprovação do revisor"
+NOME_ANTIGO = "O Paraense"  # o jornal mudou de nome em dezembro de 2026
 # O site principal é o da Região Metropolitana; as edições regionais ficam dentro dele.
 EDICOES = [("Carajás", "regiao-carajas")]
-REPORTER, EDITOR, ADMINISTRADOR = "Repórter", "Editor", "Administrador"
 
 PAGINAS = {
-    REPORTER: ["add_page"],
-    EDITOR: ["add_page", "change_page", "publish_page", "lock_page", "unlock_page"],
+    JORNALISTA: ["add_page"],
+    REVISOR: ["add_page", "change_page", "publish_page", "lock_page", "unlock_page"],
 }
-PAGINAS[ADMINISTRADOR] = PAGINAS[EDITOR] + ["bulk_delete_page"]
+PAGINAS[ADMINISTRADOR] = PAGINAS[REVISOR] + ["bulk_delete_page"]
 # O Wagtail confere as permissões de foto pelo modelo original dele, "image".
 FOTOS = {
-    REPORTER: ["add_image", "choose_image"],
-    EDITOR: ["add_image", "choose_image", "change_image"],
+    JORNALISTA: ["add_image", "choose_image"],
+    REVISOR: ["add_image", "choose_image", "change_image"],
     ADMINISTRADOR: ["add_image", "choose_image", "change_image", "delete_image"],
 }
 
@@ -41,12 +45,12 @@ def _todas(modelo, app="redacao"):
     return [f"{app}.{acao}_{modelo}" for acao in ("add", "change", "delete", "view")]
 
 
-GERAIS = {REPORTER: ["wagtailadmin.access_admin"]}
-GERAIS[EDITOR] = GERAIS[REPORTER] + [
+GERAIS = {JORNALISTA: ["wagtailadmin.access_admin"]}
+GERAIS[REVISOR] = GERAIS[JORNALISTA] + [
     "redacao.marcar_conteudo_pago", *_todas("autor"), *_todas("lugar"), *_todas("pedidoresposta"),
     *_todas("tag", "taggit"),
 ]
-GERAIS[ADMINISTRADOR] = GERAIS[EDITOR] + [
+GERAIS[ADMINISTRADOR] = GERAIS[REVISOR] + [
     *_todas("anuncio"), *_todas("user", "auth"), *_todas("redirect", "wagtailredirects"),
 ]
 
@@ -67,6 +71,13 @@ def _lugares():
             Lugar.objects.get_or_create(slug=slugify(nome), defaults={"nome": nome, "regiao": pai})
 
 
+def _edicoes(capa):
+    for nome, regiao in EDICOES:
+        capa.add_child(instance=Edicao(
+            title=nome, slug=slugify(nome), regiao=Lugar.objects.get(slug=regiao)
+        ))
+
+
 def _paginas():
     capa = Capa.objects.first()
     if not capa:
@@ -82,21 +93,30 @@ def _paginas():
             antiga.delete()  # página de boas-vindas do Wagtail
         for nome, cor in EDITORIAS:
             capa.add_child(instance=Editoria(title=nome, slug=slugify(nome), cor=cor))
-        for nome, regiao in EDICOES:
-            capa.add_child(instance=Edicao(
-                title=nome, slug=slugify(nome), regiao=Lugar.objects.get(slug=regiao)
-            ))
+        _edicoes(capa)
         for dentro_de, nome, cor in SUBEDITORIAS:
             Editoria.objects.get(title=dentro_de).add_child(
                 instance=Editoria(title=nome, slug=slugify(nome), cor=cor)
             )
+    elif capa.title == NOME_ANTIGO:
+        # Instalação de antes da mudança de nome: troca uma vez só, sem mexer nas matérias.
+        capa = capa.get_latest_revision_as_object()
+        capa.title = settings.NOME_DO_JORNAL
+        capa.save_revision().publish()
+        Site.objects.filter(site_name=NOME_ANTIGO).update(site_name=settings.NOME_DO_JORNAL)
+        capa = Capa.objects.get(pk=capa.pk)
+        if not Edicao.objects.exists():
+            _edicoes(capa)
     return Capa.objects.get(pk=capa.pk)
 
 
 def _perfis(capa):
+    for antigo, novo in NOMES_ANTIGOS.items():
+        if not Group.objects.filter(name=novo).exists():
+            Group.objects.filter(name=antigo).update(name=novo)
     acervo = Collection.get_first_root_node()
     grupos = {}
-    for nome in (REPORTER, EDITOR, ADMINISTRADOR):
+    for nome in (JORNALISTA, REVISOR, ADMINISTRADOR):
         grupo, _ = Group.objects.get_or_create(name=nome)
         grupo.permissions.add(*[_permissao(p) for p in GERAIS[nome]])
         for codigo in PAGINAS[nome]:
@@ -114,15 +134,24 @@ def _perfis(capa):
 
 
 def _revisao(capa, grupos):
-    fluxo, criado = Workflow.objects.get_or_create(name="Revisão do editor")
+    Workflow.objects.filter(name="Revisão do editor").update(name=REVISAO)
+    fluxo, criado = Workflow.objects.get_or_create(name=REVISAO)
     if criado:
-        etapa = GroupApprovalTask.objects.create(name="Aprovação do editor")
-        etapa.groups.set([grupos[EDITOR], grupos[ADMINISTRADOR]])
+        etapa = AprovacaoRevisor.objects.create(name=APROVACAO)
+        etapa.groups.set([grupos[REVISOR], grupos[ADMINISTRADOR]])
         WorkflowTask.objects.create(workflow=fluxo, task=etapa, sort_order=0)
         WorkflowPage.objects.update_or_create(page=capa, defaults={"workflow": fluxo})
         # O fluxo de fábrica fica ligado à raiz e não deve concorrer com o nosso.
         WorkflowPage.objects.filter(page__depth=1).delete()
         Workflow.objects.exclude(pk=fluxo.pk).update(active=False)
+
+    # Instalações antigas usam a etapa de fábrica, que deixa devolver sem comentário.
+    for antiga in GroupApprovalTask.objects.filter(workflow_tasks__workflow=fluxo):
+        nova = AprovacaoRevisor.objects.create(name=APROVACAO)
+        nova.groups.set(antiga.groups.all())
+        WorkflowTask.objects.filter(workflow=fluxo, task=antiga).update(task=nova)
+        TaskState.objects.filter(task=antiga).update(task=nova)
+        GroupApprovalTask.objects.filter(pk=antiga.pk).update(active=False)
 
 
 @transaction.atomic

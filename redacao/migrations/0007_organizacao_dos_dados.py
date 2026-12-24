@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("redacao", "0004_edicao_regional"),
+        ("redacao", "0006_junta_edicoes_e_painel"),
     ]
 
     operations = [

@@ -30,10 +30,10 @@ def test_assunto_nao_se_repete_por_acento_ou_maiuscula(capa, autor):
 @pytest.mark.django_db
 def test_editor_corrige_assunto(capa, client):
     Tag.objects.create(name="futbol", slug="futbol")
-    client.force_login(usuario("Editor"))
+    client.force_login(usuario("Revisor"))
     assert "futbol" in client.get("/painel/snippets/taggit/tag/").content.decode()
     client.logout()
-    client.force_login(usuario("Repórter"))
+    client.force_login(usuario("Jornalista"))
     assert client.get("/painel/snippets/taggit/tag/").status_code == 302
 
 

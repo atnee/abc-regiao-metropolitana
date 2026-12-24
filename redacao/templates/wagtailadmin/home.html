@@ -1,0 +1,4 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load wagtailadmin_tags %}
+{% block titletag %}Início{% endblock %}
+{% block content %}{% for panel in panels %}{% component panel fallback_render_method=True %}{% endfor %}{% endblock %}

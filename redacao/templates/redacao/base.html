@@ -15,7 +15,7 @@
 {% if demonstracao %}<p class="aviso">Demonstração: notícias fictícias e imagens ilustrativas.</p>{% endif %}
 <header class="cabeca">
   <div class="largura identidade">
-    <a class="marca" href="/">{% if page.logo %}<img src="{% static page.logo %}" alt="{{ jornal }} {{ page.title }}. Ir para a página inicial" height="96">{% else %}<img src="{% static 'redacao/marca/abc-metropolitana.svg' %}" alt="{{ jornal }} Região Metropolitana, página inicial" width="165" height="96">{% endif %}</a>
+    <a class="marca" href="/">{% if page.logo %}<img src="{% static page.logo %}" alt="{{ jornal }} {{ page.title }}. Ir para a página inicial" width="165" height="96">{% else %}<img src="{% static 'redacao/marca/abc-metropolitana.svg' %}" alt="{{ jornal }} Região Metropolitana, página inicial" width="165" height="96">{% endif %}</a>
     <p class="data">Belém, {% filter lower %}{% now "l, j \d\e F \d\e Y" %}{% endfilter %}</p>
     <a class="lupa" href="{% url 'busca' %}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="m15.5 15.5 6 6" stroke="currentColor" stroke-width="3"/></svg><span>Buscar</span></a>
   </div>

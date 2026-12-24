@@ -1,0 +1,11 @@
+{% load wagtailadmin_tags %}
+{% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+<ul class="fields">
+  {% if form.perfil %}<li>{% formattedfield form.perfil %}</li>{% endif %}
+  <li>{% formattedfield form.first_name %}</li>
+  <li>{% formattedfield form.last_name %}</li>
+  <li>{% formattedfield form.email %}</li>
+  <li>{% formattedfield form.username_field %}</li>
+  {% if form.password1 %}<li>{% formattedfield form.password1 %}</li><li>{% formattedfield form.password2 %}</li>{% endif %}
+  {% if form.is_active %}<li>{% formattedfield form.is_active %}</li>{% endif %}
+</ul>

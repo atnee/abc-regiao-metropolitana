@@ -1,0 +1,7 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Escrever matéria{% endblock %}
+{% block content %}<div class="op">
+  <header class="op-topo"><h1>Em qual editoria sai a matéria?</h1></header>
+  <ul class="op-escolha">{% for e in editorias %}<li><a class="cor-{{ e.cor }}" href="{% url 'wagtailadmin_pages:add' 'redacao' 'materia' e.pk %}">{{ e.title }}{% if e.superior %}<small>dentro de {{ e.superior.title }}</small>{% endif %}</a></li>{% endfor %}</ul>
+  {% if colunas %}<h2>Opinião</h2><ul class="op-escolha">{% for c in colunas %}<li><a class="cor-preto" href="{% url 'wagtailadmin_pages:add' 'redacao' 'materia' c.pk %}">{{ c.title }}</a></li>{% endfor %}</ul>{% endif %}
+</div>{% endblock %}

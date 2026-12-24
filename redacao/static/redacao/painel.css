@@ -1,0 +1,87 @@
+/* Painel da redação: cores e fontes do jornal sobre o Wagtail. */
+@font-face{font-family:Rubik;src:url(fontes/rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--w-font-sans:Rubik,"Segoe UI",Arial,sans-serif;
+ --w-color-primary-hue:0;--w-color-primary-saturation:0%;--w-color-primary-lightness:9%;
+ --w-color-primary-200:#2b2b2b;
+ --w-color-secondary-hue:359.3;--w-color-secondary-saturation:79.8%;--w-color-secondary-lightness:38%;
+ --w-color-secondary-50:#fdf0f0;--w-color-secondary-75:#f6d3d3}
+.cor-vermelho{--op-cor:#cd1719}.cor-azul{--op-cor:#0061a7}.cor-roxo{--op-cor:#6f3f81}
+.cor-verde{--op-cor:#2f7445}.cor-laranja{--op-cor:#bd4400}.cor-preto{--op-cor:#111}
+.op-marca{display:block;width:100%;height:auto;max-height:4rem;object-fit:contain}
+body.login{background:#171717}
+.login .content-wrapper{display:flex;flex-direction:column}
+.login .login-logo{order:-1;margin:0 auto 1.5rem}
+.login .login-logo img{width:13rem;height:auto}
+
+/* Formulário da matéria */
+.op-botoes{display:flex;align-items:center;gap:.4rem}
+.op-botoes .button{margin:0}
+[data-minimap-container],.minimap{display:none}
+
+
+.op{--op-borda:var(--w-color-border-furniture);max-width:78rem;padding:2.5rem 3.75rem 5rem;color:var(--w-color-text-context)}
+.op h1,.op h2,.op h3,.op p,.op ul,.op ol{margin:0;padding:0}
+.op ul,.op ol{list-style:none}
+.op h1{font-size:2rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--w-color-text-label)}
+.op h2{font-size:1.2rem;font-weight:700;letter-spacing:-.015em;color:var(--w-color-text-label)}
+.op h3{font-size:1.02rem;font-weight:600;line-height:1.3}
+.op a:not(.button){color:var(--w-color-text-label);text-decoration:none}
+.op a:not(.button):hover{text-decoration:underline;text-underline-offset:.15em}
+.op-topo{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:2rem}
+.op-perfil{font-size:.9rem}
+.op .button{margin:0}
+.op .op-escrever{display:inline-flex;align-items:center;gap:.5rem;height:auto;padding:.85rem 1.4rem;font-size:1.05rem;line-height:1.2}
+.op-escrever .icon{width:1.1rem;height:1.1rem}
+.op-colunas{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:0 3rem;align-items:start}
+.op-bloco{margin-bottom:2.5rem}
+.op-bloco>header{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;border-bottom:2px solid var(--w-color-text-label);padding-bottom:.55rem}
+.op-bloco>header>a{font-size:.92rem;font-weight:500;white-space:nowrap}
+.op-conta{display:inline-block;min-width:1.6em;margin-left:.25rem;padding:.1em .45em;border-radius:1em;background:var(--w-color-surface-field-inactive);font-size:.82rem;text-align:center;font-variant-numeric:tabular-nums}
+.op-alerta .op-conta{background:#cd1719;color:#fff}
+.op-linha{display:flex;align-items:center;justify-content:space-between;gap:1rem 1.5rem;padding:.95rem 0;border-bottom:1px solid var(--op-borda)}
+.op-texto{min-width:0;overflow-wrap:anywhere}
+.op-secao{color:var(--op-cor);font-size:.85rem;font-weight:600}
+.w-theme-dark .op-secao{color:color-mix(in srgb,var(--op-cor) 45%,#fff)}
+.op-dados,.op-vazio{font-size:.9rem;color:var(--w-color-text-meta)}
+.op-fina{font-size:.95rem}
+.op .op-dados,.op .op-recado,.op .op-fina{margin-top:.25rem}
+.op .op-vazio{padding:1rem 0}
+.op-recado{font-size:.95rem;color:var(--w-color-text-label)}
+.op-acoes{display:flex;flex:none;align-items:center;gap:.5rem;font-variant-numeric:tabular-nums}
+.op-leituras{margin-right:.5rem;font-size:.9rem;white-space:nowrap}
+.op-numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--op-borda);margin-bottom:2.5rem!important}
+.op-numeros li+li{border-left:1px solid var(--op-borda)}
+.op-numeros li>*{display:block;padding:1rem 1.25rem;font-size:.92rem}
+.op-numeros li:first-child>*{padding-left:0}
+.op-numeros b{display:block;font-size:1.9rem;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--w-color-text-label);font-variant-numeric:tabular-nums}
+.op-escolha{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:1rem;margin-bottom:2.5rem!important}
+.op h2+.op-escolha{margin-top:1rem}
+.op .op-escolha a{display:flex;flex-direction:column;justify-content:center;min-height:5.5rem;padding:1rem 1.25rem;border-radius:.4rem;background:var(--op-cor);color:#fff;font-size:1.25rem;font-weight:700}
+.op-escolha small{font-size:.85rem;font-weight:400}
+.op-abas{display:flex;gap:1.5rem;overflow-x:auto;border-bottom:1px solid var(--op-borda)}
+.op-abas a{flex:none;padding:.75rem 0;border-bottom:3px solid transparent}
+.op-abas a[aria-current]{border-color:#cd1719;font-weight:600}
+.op-busca{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;padding:1.25rem 0 .5rem}
+.op-busca input[type=search]{flex:1 1 14rem;max-width:26rem}
+.op-minhas{display:flex;align-items:center;gap:.5rem;font-size:.95rem}
+.op-paginas{display:flex;justify-content:center;gap:1.5rem}
+@media(max-width:1100px){.op-colunas{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){
+ .op{padding:4.5rem 1.1rem 4rem}
+ .op h1{font-size:1.65rem}
+ .op-topo .op-escrever{width:100%;justify-content:center}
+ .op-linha{align-items:stretch}
+ .op-linha:has(.button){flex-direction:column}
+ .op-acoes .button{flex:1;min-height:2.75rem;justify-content:center;text-align:center;display:inline-flex;align-items:center}
+ .op-numeros{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .op-numeros li>*,.op-numeros li:first-child>*{padding:.8rem 1rem}
+ .op-numeros li:nth-child(3){border-left:0}.op-numeros li:nth-child(n+3){border-top:1px solid var(--op-borda)}
+ .op-escolha{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+}
+
+/* No celular o Wagtail põe os botões no fim do formulário; aqui ficam sempre à mão. */
+@media (max-width:49.99em){
+  .content form footer.footer,form footer.footer{position:sticky;bottom:0;margin-inline:0;z-index:32}
+}
+.op-botoes [data-w-dropdown-target="toggle"]{color:#fff;background:transparent;border:0;padding:.5rem}
+.op-botoes [data-w-dropdown-target="toggle"]:hover{color:#fff;background:#3a3a3a}

@@ -1,10 +1,10 @@
 # ABC
 
-O projeto nasceu com o nome O Paraense, que ainda aparece no endereço do repositório e da prévia.
+O projeto nasceu com o nome O Paraense.
 
 Sistema por trás do portal de notícias ABC: banco de dados, painel da redação, capa, busca e API. Feito em Python com Wagtail 7.4 e Django 5.2. A home é curta, e cada editoria tem a própria página inicial. Logo, fontes e cores vêm do jornal impresso.
 
-**[Ver a prévia navegável](https://atnee.github.io/o-paraense/)**: capa, editorias, matérias e busca, com notícias fictícias. O painel da redação só funciona rodando o sistema, como abaixo.
+**[Ver a prévia navegável](https://atnee.github.io/abc-regiao-metropolitana/)**: capa, editorias, matérias e busca, com notícias fictícias. O painel da redação só funciona rodando o sistema, como abaixo.
 
 ## Ver funcionando
 
@@ -14,27 +14,28 @@ O site fica em <http://localhost:8000> e o painel em <http://localhost:8000/pain
 
 | Usuário | O que faz |
 | --- | --- |
-| `reporter` | Escreve, envia fotos e manda para revisão |
-| `editor` | Revisa, agenda, publica e monta a capa |
-| `admin` | Tudo do editor, mais usuários e anúncios |
+| `jornalista` | Escreve, envia fotos e manda para revisão |
+| `revisor` | Revisa, agenda, publica e monta a capa |
+| `admin` | Tudo do revisor, mais números do dia, equipe, anúncios e pedidos de resposta |
 
 Para recomeçar do zero, apague `db.sqlite3` e a pasta `media`. Faça isso também ao baixar uma versão nova, para a demonstração ser recriada.
 
 ## Roteiro de demonstração
 
-1. Entre como `reporter`, abra Páginas, ABC, Cidade e crie uma matéria. Tente enviar sem autor: o sistema recusa.
-2. Complete a matéria e escolha "Enviar para Revisão do editor".
-3. Em outra janela anônima, entre como `editor`. A matéria aparece em "Aguardando sua revisão". Escolha "Aprovar e publicar".
-4. Ainda como `editor`, edite a página ABC, troque a manchete e publique. Abra o site. O mesmo vale para a manchete de cada editoria.
-5. Abra a matéria da Loja de Exemplo para ver o selo de conteúdo pago, que ninguém consegue retirar pelo texto.
+1. Entre como `jornalista`. A página inicial mostra as matérias dessa pessoa, com o recado do revisor nas devolvidas. Clique em "Escrever matéria" e escolha a editoria. Tente enviar sem linha fina: o sistema recusa.
+2. Complete a matéria e clique em "Enviar para revisão".
+3. Em outra janela anônima, entre como `revisor`. A matéria aparece em "Esperando revisão". Leia, devolva com um comentário ou aprove: aprovada, ela vai ao ar na hora.
+4. Ainda como `revisor`, em "Manchetes", clique em "Trocar" ao lado de "Página inicial", escolha outra matéria e publique. O mesmo vale para cada editoria.
+5. Entre como `admin` para ver os números do dia e, em "Equipe", criar uma pessoa, trocar o perfil dela ou desativá-la.
+6. Abra a matéria da Loja de Exemplo para ver o selo de conteúdo pago, que ninguém consegue retirar pelo texto.
 
 ## Regras que o sistema garante
 
-Nenhuma matéria vai ao ar sem linha fina, texto e autor. Foto sem crédito não entra no acervo. Conteúdo pago exige o nome do anunciante e leva selo automático; textos em colunas levam o selo Opinião. O repórter não publica, não marca conteúdo pago e não vê pedidos de resposta. Se o editor deixar espaços vazios na capa, entram as notícias mais recentes, sem repetir. Quando o endereço de uma matéria muda, o link antigo redireciona.
+Nenhuma matéria vai ao ar sem linha fina, texto e autor. Foto sem crédito não entra no acervo. Conteúdo pago exige o nome do anunciante e leva selo automático; textos em colunas levam o selo Opinião. Devolver uma matéria exige um comentário com o motivo. O jornalista não publica, não marca conteúdo pago e não vê pedidos de resposta. Se o revisor deixar espaços vazios na capa, entram as notícias mais recentes, sem repetir. Quando o endereço de uma matéria muda, o link antigo redireciona.
 
 ## Edições regionais
 
-O site principal é o ABC Região Metropolitana. Carajás é uma área dentro dele, em `/carajas/`, com logo próprio e submenu por editoria. Ela se monta sozinha: toda matéria ligada a um dos 12 municípios da região de Carajás aparece lá, sem publicar duas vezes. O editor só escolhe a manchete. Para abrir outra edição, crie uma página do tipo "edição regional" dentro da home, escolha a região e coloque os logos em `redacao/static/redacao/marca/`, com os nomes `abc-<endereço>.svg` e `abc-<endereço>-negativo.svg`.
+O site principal é o ABC Região Metropolitana. Carajás é uma área dentro dele, em `/carajas/`, com logo próprio e submenu por editoria. Ela se monta sozinha: toda matéria ligada a um dos 12 municípios da região de Carajás aparece lá, sem publicar duas vezes. O revisor só escolhe a manchete. Para abrir outra edição, crie uma página do tipo "edição regional" dentro da home, escolha a região e coloque os logos em `redacao/static/redacao/marca/`, com os nomes `abc-<endereço>.svg` e `abc-<endereço>-negativo.svg`. Mantenha o mesmo quadro e a mesma altura de letra dos logos atuais, para o cabeçalho não pular ao trocar de região.
 
 ## Visual
 
@@ -55,7 +56,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-As regras de capa, filtros e leitura ficam em `redacao/consultas.py`; perfis, editorias e fluxo de revisão, em `redacao/preparo.py`; os cadastros, em `redacao/models/`.
+As regras de capa, filtros e leitura ficam em `redacao/consultas.py`; as páginas de cada perfil no painel, em `redacao/painel.py`; o cadastro da equipe, em `redacao/equipe.py`; perfis, editorias e fluxo de revisão, em `redacao/preparo.py`; os cadastros, em `redacao/models/`.
 
 ## Atualizar a prévia
 
@@ -63,7 +64,7 @@ Com a demonstração aberta em outra janela, rode `python ferramentas/gerar_prev
 
 ## Segurança
 
-Só um superusuário cria, altera ou apaga outro superusuário; o perfil Administrador cuida das demais contas. Cinco senhas erradas bloqueiam o acesso por uma hora, a senha precisa de 12 caracteres e a sessão dura 12 horas.
+A conta de superusuário se cria só no servidor, com `createsuperuser`, e nenhum Administrador consegue ver ou alterar essa conta. O perfil Administrador cuida das demais. Cinco senhas erradas bloqueiam o acesso por uma hora, a senha precisa de 12 caracteres e a sessão dura 12 horas.
 
 Fora da demonstração, o painel exige também um código do celular. No primeiro login a pessoa aponta um aplicativo autenticador para a imagem e guarda oito códigos de reserva. Se perder tudo, o responsável técnico roda `python manage.py redefinir_verificacao <usuário>`. Para mostrar essa tela na demonstração, defina `DJANGO_DUAS_ETAPAS=1` antes de rodar `iniciar.py`.
 
@@ -71,7 +72,7 @@ Toda foto enviada perde os dados ocultos do arquivo, como local, data e aparelho
 
 ## Organização dos dados
 
-Assuntos repetidos por acento ou maiúscula são unificados ao salvar, e o editor corrige os nomes no menu Assuntos. Os lugares têm só dois níveis, região e município, sem repetição. Quando muda o endereço de uma matéria, de um autor ou de um lugar, o antigo redireciona. As leituras são contadas por hora durante 30 dias e depois viram um total por dia, sem guardar nada sobre o leitor.
+Assuntos repetidos por acento ou maiúscula são unificados ao salvar, e o revisor corrige os nomes no menu Assuntos. Os lugares têm só dois níveis, região e município, sem repetição. Quando muda o endereço de uma matéria, de um autor ou de um lugar, o antigo redireciona. As leituras são contadas por hora durante 30 dias e depois viram um total por dia, sem guardar nada sobre o leitor.
 
 ## Cópias de segurança
 

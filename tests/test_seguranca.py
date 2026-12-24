@@ -28,7 +28,7 @@ def chefe():
 
 def _ficha(conta, **extra):
     return {"username": conta.username, "email": "novo@x.com", "first_name": "A",
-            "last_name": "B", "is_active": "on", **extra}
+            "last_name": "B", "perfil": "Jornalista", "is_active": "on", **extra}
 
 
 # Contas
@@ -47,7 +47,7 @@ def test_administrador_nao_toma_a_conta_do_superusuario(capa, chefe, client):
 
 def test_administrador_nao_cria_nem_promove_superusuario(capa, client):
     client.force_login(usuario("Administrador"))
-    alvo = usuario("Repórter")
+    alvo = usuario("Jornalista")
     criar = reverse("wagtailusers_users:add")
     assert client.get(criar).status_code == 200
     client.post(criar, {**_ficha(User(username="outro")), "password1": SENHA,
@@ -58,22 +58,14 @@ def test_administrador_nao_cria_nem_promove_superusuario(capa, client):
     assert not User.objects.get(username="outro").is_superuser
 
 
-def test_superusuario_continua_podendo_promover(capa, chefe, client):
-    client.force_login(chefe)
-    alvo = usuario("Editor")
-    client.post(reverse("wagtailusers_users:edit", args=[alvo.pk]), _ficha(alvo, is_superuser="on"))
-    alvo.refresh_from_db()
-    assert alvo.is_superuser
-
-
-@pytest.mark.parametrize("perfil", ["Repórter", "Editor"])
+@pytest.mark.parametrize("perfil", ["Jornalista", "Revisor"])
 def test_quem_nao_administra_nao_ve_contas(capa, client, perfil):
     client.force_login(usuario(perfil))
     assert client.get(reverse("wagtailusers_users:index")).status_code == 302
 
 
-def test_reporter_nao_copia_editoria(capa, client):
-    client.force_login(usuario("Repórter"))
+def test_jornalista_nao_copia_editoria(capa, client):
+    client.force_login(usuario("Jornalista"))
     cidade = Editoria.objects.get(slug="cidade")
     client.post(reverse("wagtailadmin_pages:copy", args=[cidade.pk]),
                 {"new_title": "Falsa", "new_slug": "falsa", "new_parent_page": capa.pk})
@@ -82,7 +74,7 @@ def test_reporter_nao_copia_editoria(capa, client):
 
 def test_senha_da_demonstracao_e_denunciada(capa):
     assert contas_da_demonstracao(None) == []
-    User.objects.create_user("editor", password="demo-abc-2026")
+    User.objects.create_user("revisor", password="demo-abc-2026")
     assert contas_da_demonstracao(None)[0].id == "redacao.E001"
 
 
@@ -94,7 +86,7 @@ def _codigo(aparelho, passo=0):
 
 def test_segunda_etapa_do_comeco_ao_fim(capa, client, settings):
     settings.DUAS_ETAPAS = True
-    conta, tela = usuario("Editor"), reverse("verificacao")
+    conta, tela = usuario("Revisor"), reverse("verificacao")
     client.force_login(conta)
     r = client.get("/painel/pages/")
     assert r.status_code == 302 and r.url.startswith(tela)
@@ -123,7 +115,7 @@ def test_segunda_etapa_do_comeco_ao_fim(capa, client, settings):
 
 def test_codigo_errado_trava_as_proximas_tentativas(capa, client, settings):
     settings.DUAS_ETAPAS = True
-    conta = usuario("Editor")
+    conta = usuario("Revisor")
     aparelho = TOTPDevice.objects.create(user=conta, name="Celular", confirmed=True)
     client.force_login(conta)
     client.post(reverse("verificacao"), {"codigo": "abc"})
@@ -134,7 +126,7 @@ def test_codigo_errado_trava_as_proximas_tentativas(capa, client, settings):
 
 
 def test_celular_perdido(capa):
-    conta = usuario("Editor")
+    conta = usuario("Revisor")
     TOTPDevice.objects.create(user=conta, name="Celular", confirmed=True)
     StaticToken.objects.create(device=StaticDevice.objects.create(user=conta, name="r"), token="x")
     call_command("redefinir_verificacao", conta.username, verbosity=0)
@@ -215,7 +207,7 @@ def test_foto_perde_local_e_aparelho(formato, orientacao, tamanho):
 
 
 def test_foto_enviada_pelo_painel_tambem_e_limpa(capa, client):
-    client.force_login(usuario("Repórter"))
+    client.force_login(usuario("Jornalista"))
     client.post(reverse("wagtailimages:add"), {
         "title": "Rio", "credito": "Fulana", "collection": "1",
         "file": ImageFile(BytesIO(_foto_de_celular("JPEG")), name="rio.jpg"),

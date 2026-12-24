@@ -2,7 +2,7 @@
 import re,os,shutil,urllib.request as u
 from urllib.parse import quote
 from html.parser import HTMLParser
-U="http://localhost:8000";PUBLICO="https://atnee.github.io/o-paraense/";O=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"docs");shutil.rmtree(O,ignore_errors=True);os.makedirs(O)
+U="http://localhost:8000";PUBLICO="https://atnee.github.io/abc-regiao-metropolitana/";O=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"docs");shutil.rmtree(O,ignore_errors=True);os.makedirs(O)
 get=lambda p:u.urlopen(U+p).read()
 ok=lambda p:p.startswith("/") and not re.match(r"/(painel|rss|media|static|busca|sitemap|documentos)",p)
 fila=["/"];pag={}
@@ -76,3 +76,5 @@ open(O+"/index.html","w").write(f'''<!DOCTYPE html>
 open(O+"/.nojekyll","w").close()
 open(O+"/icone.svg","wb").write(get("/static/redacao/marca/icone.svg"))
 print(len(pag),"páginas",len(img),"imagens",re.findall(r'(?:src|href)="/[^"]*"',open(O+"/index.html").read())[:5])
+from versao_dos_arquivos import versionar
+versionar()

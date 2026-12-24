@@ -25,7 +25,7 @@ def main():
     try:
         marca = AMBIENTE / "requisitos.txt"
         requisitos = (RAIZ / "requirements.txt").read_text(encoding="utf-8")
-        if not marca.exists() or marca.read_text(encoding="utf-8") != requisitos:
+        if not PYTHON.exists() or not marca.exists() or marca.read_text(encoding="utf-8") != requisitos:
             print("Instalando dependências (só na primeira vez)...")
             if not PYTHON.exists():
                 venv.create(AMBIENTE, with_pip=True)
@@ -33,6 +33,7 @@ def main():
                   "-r", "requirements.txt")
             marca.write_text(requisitos, encoding="utf-8")
         rodar("manage.py", "migrate", "--verbosity", "0")
+        rodar("manage.py", "preparar")  # perfis e revisão, também em quem já tinha o sistema
         rodar("manage.py", "demonstracao")
     except subprocess.CalledProcessError:
         sys.exit("A preparação falhou. A mensagem acima mostra o motivo.")
