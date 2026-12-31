@@ -33,7 +33,7 @@ for p,h in pag.items():
     pai=p.strip("/").split("/");sec=f' data-s="{pai[0]}"' if len(pai)>=2 and pai[0] not in("autor","lugar","assunto") else ""
     lg=re.search(r'<a class="marca"[^>]*><img src="([^"]+)" alt="([^"]+)"',h);lg=f' data-l="{troca(lg[1])}" data-a="{lg[2]}"'
     V.append(f'<main class="{c}" data-v="{hid(p)}" data-t="{t}"{sec}{lg}{"" if p=="/" else " hidden"}>{troca(m)}</main>')
-b=pag["/"];hd=troca(re.search(r'<header class="cabeca.*?</header>\s*<div class="menu">.*?</nav></div>',b,re.S)[0]);ft=re.sub(r'<p><a href="[^"]*">RSS.*?</p>','',troca(re.search(r'<footer class="rodape">.*?</footer>\s*(?=<|$)',b[b.index('<footer class="rodape">'):],re.S)[0]),flags=re.S)
+b=pag["/"];hd=troca(re.search(r'<header class="cabeca.*?</header>\s*<div class="menu">.*?</nav></div>',b,re.S)[0]);ft=re.sub(r'<li class="so-no-servidor">.*?</li>','',troca(re.search(r'<footer class="rodape">.*?</footer>\s*(?=<|$)',b[b.index('<footer class="rodape">'):],re.S)[0]),flags=re.S)
 css=get("/static/redacao/site.css").decode()
 import base64
 css=re.sub(r'url\((fontes/[^)]+)\)',lambda m:"url(data:font/woff2;base64,"+base64.b64encode(get("/static/redacao/"+m[1])).decode()+")",css)
@@ -52,8 +52,10 @@ const DIA=864e5,ts=[...document.querySelectorAll("time[datetime]")].filter(t=>/\
  base=ts.map(t=>Date.parse(t.getAttribute("datetime"))),ultima=Math.max(...base),fuso={timeZone:"America/Belem"};
 const datas=()=>{const agora=Date.now(),n=Math.max(0,Math.floor((agora-ultima)/DIA))*DIA;
  document.querySelector(".data").textContent="Belém, "+new Intl.DateTimeFormat("pt-BR",{...fuso,weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(agora);
+ document.querySelector(".rodape .ano").textContent=new Intl.DateTimeFormat("pt-BR",{...fuso,year:"numeric"}).format(agora);
  ts.forEach((t,i)=>t.textContent=t.textContent.replace(/\\d\\d\\/\\d\\d\\/\\d{4}/,new Intl.DateTimeFormat("pt-BR",{...fuso,day:"2-digit",month:"2-digit",year:"numeric"}).format(base[i]+n)))};
 datas();setInterval(datas,6e4);
+document.querySelector(".ao-topo").addEventListener("click",e=>{e.preventDefault();scrollTo(0,0)});
 const lim=s=>s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase(),q=document.getElementById("q");
 const achar=e=>{e&&e.preventDefault();const t=lim(q.value.trim()),r=document.getElementById("rb"),vistos=new Set;r.replaceChildren();
  if(t)document.querySelectorAll('main:not([data-v="busca"]) .item').forEach(c=>{const l=c.querySelector("h3 a").getAttribute("href");
@@ -63,7 +65,7 @@ document.getElementById("fb").addEventListener("submit",achar);q.addEventListene
 }'''
 open(O+"/index.html","w").write(f'''<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><title>ABC</title><link rel="icon" href="icone.svg" type="image/svg+xml">
-<meta name="robots" content="noindex"><meta name="description" content="Protótipo navegável do site do jornal ABC, com home, uma página inicial por editoria, matérias e busca. Logo abc em preto e vermelho e uma cor por editoria, e área própria para Carajás. As notícias são fictícias.">
+<meta name="robots" content="noindex"><meta name="description" content="Protótipo navegável do site do jornal ABC, com home, uma página inicial por editoria, matérias e busca. Logo abc em azul e vermelho, com a bandeira do Pará, uma cor por editoria, e área própria para Carajás. As notícias são fictícias.">
 <meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="site.css">
 <style>[hidden]{{display:none!important}}:root{{color-scheme:light}}</style></head><body class="cor-vermelho">
 <p class="aviso">Demonstração: notícias fictícias e imagens ilustrativas.</p>

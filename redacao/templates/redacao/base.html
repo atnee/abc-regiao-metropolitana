@@ -24,11 +24,19 @@
 {% include "redacao/anuncio.html" with a=anuncios.topo %}
 <main id="conteudo">{% block conteudo %}{% endblock %}</main>
 <footer class="rodape">
-  <div class="largura">
-    <img src="{% static 'redacao/marca/abc-metropolitana-negativo.svg' %}" alt="{{ jornal }} Região Metropolitana" width="165" height="96" loading="lazy">
-    <nav aria-label="Rodapé">{% for e in edicoes %}<a href="{% pageurl e %}">{{ e.title }}</a>{% endfor %}{% for e in menu %}<a href="{% pageurl e %}">{{ e.title }}</a>{% endfor %}</nav>
-    <p><a href="{% url 'rss' %}">RSS</a>{% if demonstracao %} <a href="/painel/">Painel da redação</a>{% endif %}</p>
+  <div class="largura rodape-corpo">
+    <div class="rodape-marca">
+      <a href="/"><img src="{% static 'redacao/marca/abc-metropolitana-negativo.svg' %}" alt="{{ jornal }} Região Metropolitana, página inicial" width="206" height="120" loading="lazy"></a>
+      <p>Notícias da Região Metropolitana e do Pará.</p>
+    </div>
+    <nav class="rodape-editorias" aria-labelledby="rodape-editorias"><h2 id="rodape-editorias">Editorias</h2>
+      <ul>{% for e in menu %}<li><a href="{% pageurl e %}">{{ e.title }}</a></li>{% endfor %}</ul></nav>
+    <nav aria-labelledby="rodape-edicoes"><h2 id="rodape-edicoes">Edições</h2>
+      <ul><li><a href="/">Região Metropolitana</a></li>{% for e in edicoes %}<li><a href="{% pageurl e %}">{{ e.title }}</a></li>{% endfor %}</ul></nav>
+    <nav aria-labelledby="rodape-site"><h2 id="rodape-site">No site</h2>
+      <ul><li><a href="{% url 'busca' %}">Buscar notícias</a></li><li class="so-no-servidor"><a href="{% url 'rss' %}">RSS</a></li>{% if demonstracao %}<li class="so-no-servidor"><a href="/painel/">Painel da redação</a></li>{% endif %}</ul></nav>
   </div>
+  <div class="largura rodape-fim"><p>© <span class="ano">{% now "Y" %}</span> {{ jornal }}</p><a class="ao-topo" href="#">Voltar ao topo <span aria-hidden="true">↑</span></a></div>
 </footer>
 {% wagtailuserbar %}
 {% block script %}{% endblock %}

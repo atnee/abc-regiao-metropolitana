@@ -135,10 +135,20 @@ blockquote footer{margin-top:.35rem;font:400 .95rem/1.4 Rubik,sans-serif;color:#
 .anuncio{margin-top:1.5rem}aside .anuncio img{max-height:13rem;width:auto}.editorias~.anuncio{width:fit-content;max-width:100%;margin-inline:auto}.editorias~.anuncio img{max-height:11rem;width:auto}
 .anuncio small{display:block;font:400 .82rem/1.4 Rubik,sans-serif;color:#555;margin-bottom:.25rem}
 
-.rodape{margin-top:2.5rem;background:#cd1719;color:#fff;padding-block:1.3rem 1.8rem;font:500 .98rem/1.4 Rubik,sans-serif}
-.rodape .largura{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2rem;align-items:center}
+/* Rodapé: azul do logo, para o "b" vermelho aparecer, com o filete vermelho do jornal */
+.rodape{margin-top:3rem;background:#004388;color:#fff;border-top:.4rem solid #e30613;font:500 1rem/1.4 Rubik,sans-serif}
 .rodape :focus-visible{outline-color:#fff}
-.rodape nav,.rodape p{display:flex;flex-wrap:wrap;gap:.7rem 1.25rem}
+.rodape-corpo{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1fr);gap:2rem 2.5rem;padding-block:2.5rem 2rem}
+.rodape-marca a{display:inline-block}.rodape-marca img{height:7.5rem;width:auto}
+.rodape-marca p{margin-top:.8rem;max-width:17rem;text-wrap:balance;font-weight:400;line-height:1.45}
+.rodape h2{margin-bottom:.5rem;font-size:1.05rem;font-weight:700;letter-spacing:-.01em}
+.rodape ul{padding:0;list-style:none}
+.rodape li a{display:block;padding:.45rem 0;color:#dbe7f5}
+.rodape li a:hover{color:#fff}
+.rodape-editorias ul{columns:2;column-gap:1.5rem}
+.rodape-editorias li{break-inside:avoid}
+.rodape-fim{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-block:.6rem 1rem;border-top:1px solid rgb(255 255 255/.3);font-size:.95rem}
+.ao-topo{padding:.7rem 0;font-weight:600}
 
 @media(max-width:900px){
   .abertura,.com-lateral{grid-template-columns:minmax(0,1fr);gap:1.5rem}
@@ -148,6 +158,7 @@ blockquote footer{margin-top:.35rem;font:400 .95rem/1.4 Rubik,sans-serif;color:#
   .ultimas li{display:grid;grid-template-columns:4.1rem minmax(0,1fr);padding:.55rem 0;font-size:1rem}
   .regional{grid-template-columns:minmax(0,1fr);gap:1rem;padding:1.1rem 1rem}.regional ul{grid-template-columns:minmax(0,1fr);gap:.9rem}
   .editorias{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rodape-corpo{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){
   .identidade{grid-template-columns:1fr auto;padding-block:.5rem}
@@ -167,5 +178,8 @@ blockquote footer{margin-top:.35rem;font:400 .95rem/1.4 Rubik,sans-serif;color:#
   .item:has(.foto){grid-template-columns:minmax(0,1fr) 7rem;gap:1rem}
   .item .foto{order:2}.item h3{font-size:1.15rem}.item .apoio{font-size:.98rem}
   .b-olho{float:none;width:auto;margin:1.2rem 0}
-  .rodape .largura{grid-template-columns:minmax(0,1fr);gap:1rem}
+  .rodape-corpo{gap:1.6rem 1.5rem;padding-block:2rem 1.4rem}
+  .rodape-marca,.rodape-editorias{grid-column:1/-1}
+  .rodape-marca img{height:6.5rem}
+  .rodape li a{padding:.6rem 0}
 }
