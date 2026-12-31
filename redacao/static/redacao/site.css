@@ -180,6 +180,7 @@ blockquote footer{margin-top:.35rem;font:400 .95rem/1.4 Rubik,sans-serif;color:#
   .b-olho{float:none;width:auto;margin:1.2rem 0}
   .rodape-corpo{gap:1.6rem 1.5rem;padding-block:2rem 1.4rem}
   .rodape-marca,.rodape-editorias{grid-column:1/-1}
+  .rodape-marca{text-align:center}.rodape-marca p{margin-inline:auto}
   .rodape-marca img{height:6.5rem}
   .rodape li a{padding:.6rem 0}
 }
